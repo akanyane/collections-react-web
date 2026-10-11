@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/akanyane/collections-react-web/compare/v0.1.2...v0.1.3) (2026-10-11)
+
+
+### Features
+
+* multiverse hub, universe portal and pluggable theme system ([7a80292](https://github.com/akanyane/collections-react-web/commit/7a80292db7bc530027073da0bf224041a6854eea))
+
 ## [0.1.2](https://github.com/akanyane/collections-react-web/compare/v0.1.1...v0.1.2) (2026-10-11)
 
 
