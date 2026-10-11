@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;700;800&family=Lilita+One&family=Rubik+Wet+Paint&family=Anton&display=swap">
+<style>
+body{margin:0;background:#0C0C11;color:#E9E6EF;font-family:'Manrope',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#C9C6D6}a:hover{color:#FFFFFF}
+button{font:inherit}
+</style>
+</helmet>
+<section id="turn-1" style="width:1902px;padding:96px;display:flex;flex-direction:column;gap:72px;box-sizing:content-box">
+  <header style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:end">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#8E8C9C">Collections · Round 1 · Theme system + Hub</div>
+      <h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:104px;line-height:.92;color:#F2EFE8">A ship parked at the <i>center of the multiverse.</i></h1>
+    </div>
+    <p style="margin:0;font-size:19px;line-height:1.6;color:#B8B5C4;max-width:640px;text-wrap:pretty">The hub is neutral: deep space, serif type, a thin ring of light. Each universe is a planet in orbit, and the ring around it shows how much of that world you've collected. Choosing a planet is a journey. The camera dives in, the planet's atmosphere floods the screen, and the interface takes on that world's palette, type, card frame and motion. Adding a new universe means filling in one theme contract.</p>
+  </header>
+
+  <div style="display:flex;gap:72px;align-items:flex-start">
+    <div id="1a" style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;gap:12px;align-items:center"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:4px 8px;border-radius:6px;background:#F2EFE8;color:#0C0C11;font-weight:500">1a</span><span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#8E8C9C;letter-spacing:.08em">HUB · DESKTOP 1440 — hover a world to slow the orbit, click to travel</span></div>
+      <div onMouseMove="{{ hubMouse }}" style="position:relative;width:1440px;height:900px;overflow:hidden;border-radius:4px;background:radial-gradient(ellipse 55% 45% at 50% 52%, rgba(130,120,255,.10), transparent 70%), radial-gradient(ellipse 35% 28% at 84% 14%, rgba(255,120,200,.06), transparent 70%), #05050A;font-family:'Manrope',sans-serif">
+        <div style="{{ portal.map }}">
+          <div ref="{{ starRef }}" style="position:absolute;inset:-30px">
+            <sc-for list="{{ stars }}" as="s" hint-placeholder-count="0"><div style="{{ s.style }}"></div></sc-for>
+          </div>
+          <div style="position:absolute;left:420px;top:375px;width:600px;height:190px;border-radius:50%;border:1px solid rgba(242,239,232,.10)"></div>
+          <div style="position:absolute;left:250px;top:320px;width:940px;height:300px;border-radius:50%;border:1px solid rgba(242,239,232,.08)"></div>
+          <div style="position:absolute;left:120px;top:275px;width:1200px;height:390px;border-radius:50%;border:1px solid rgba(242,239,232,.07)"></div>
+          <div style="position:absolute;left:30px;top:220px;width:1380px;height:500px;border-radius:50%;border:1px dashed rgba(242,239,232,.07)"></div>
+          <div style="position:absolute;left:720px;top:470px;transform:translate(-50%,-50%);width:520px;height:520px;border-radius:50%;background:radial-gradient(circle, rgba(242,239,232,.09) 0%, rgba(242,239,232,.02) 40%, transparent 68%);pointer-events:none"></div>
+          <div style="position:absolute;left:720px;top:470px;transform:translate(-50%,-50%);z-index:10;text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px">
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#8E8C9C">Multiverse hub</div>
+            <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:84px;line-height:.9;color:#F2EFE8">Collections</div>
+            <div style="font-family:'Instrument Serif',serif;font-size:22px;color:#C9C6D6">{{ totalCollected }} characters collected across {{ liveCount }} worlds</div>
+          </div>
+          <div ref="{{ mapRef }}" style="position:absolute;inset:0">
+            <sc-for list="{{ planets }}" as="p" hint-placeholder-count="0">
+              <div data-planet="{{ p.id }}" role="{{ p.role }}" tabIndex="{{ p.tab }}" aria-label="{{ p.aria }}" onMouseEnter="{{ p.onEnter }}" onMouseLeave="{{ p.onLeave }}" onFocus="{{ p.onEnter }}" onBlur="{{ p.onLeave }}" onClick="{{ p.onClick }}" onKeyDown="{{ p.onKey }}" style="{{ p.wrap }}">
+                <div style="{{ p.sphere }}"></div>
+                <sc-if value="{{ p.live }}">
+                  <svg width="{{ p.box }}" height="{{ p.box }}" viewBox="{{ p.vb }}" style="position:absolute;left:-14px;top:-14px;overflow:visible;pointer-events:none">
+                    <circle cx="{{ p.c }}" cy="{{ p.c }}" r="{{ p.r }}" fill="none" stroke="rgba(242,239,232,0.16)" strokeWidth="1.5"></circle>
+                    <circle cx="{{ p.c }}" cy="{{ p.c }}" r="{{ p.r }}" fill="none" stroke="{{ p.ringColor }}" strokeWidth="3" strokeLinecap="round" strokeDasharray="{{ p.dash }}" transform="{{ p.rot }}"></circle>
+                  </svg>
+                </sc-if>
+                <div data-label="1" style="{{ p.labelStyle }}">
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#C9C6D6">{{ p.name }}</div>
+                  <sc-if value="{{ p.live }}"><div style="font-family:'Instrument Serif',serif;font-size:30px;line-height:1;color:#F2EFE8">{{ p.count }}</div></sc-if>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8E8C9C">{{ p.sub }}</div>
+                  <div style="{{ p.ctaStyle }}">{{ p.cta }}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="{{ portal.ring }}"></div>
+        <div style="position:absolute;left:40px;top:32px;right:40px;display:flex;justify-content:space-between;align-items:center;z-index:50;pointer-events:none">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.2em;color:#8E8C9C">COLLECTIONS / HUB</div>
+          <div style="display:flex;gap:10px;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#C9C6D6;border:1px solid rgba(242,239,232,.16);border-radius:999px;padding:8px 14px"><span style="padding:2px 6px;border-radius:4px;background:rgba(242,239,232,.1)">⌘K</span><span>Jump to a universe</span></div>
+        </div>
+        <div style="position:absolute;left:40px;bottom:32px;z-index:50;display:flex;gap:24px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8E8C9C;pointer-events:none">
+          <span style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:8px;border-radius:50%;background:#F2EFE8"></span>{{ liveCount }} worlds charted</span>
+          <span style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:8px;border-radius:50%;border:1px dashed #8E8C9C"></span>4 signals detected</span>
+        </div>
+        <div style="{{ portal.overlay }}">
+          <div style="{{ portal.content }}">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <button onClick="{{ back }}" style="display:flex;gap:10px;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid currentColor;background:rgba(0,0,0,.25);color:inherit;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.08em">← Back to the hub</button>
+              <div style="display:flex;gap:12px;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase"><div style="{{ arr.emblem.box }}"><div style="{{ arr.emblem.inner }}"></div>{{ arr.emblem.text }}</div><span>{{ arr.api }}</span></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-top:56px">
+              <h2 style="{{ arr.titleStyle }}">{{ arr.name }}</h2>
+              <div style="{{ arr.mutedStyle }}">{{ arr.stats }}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px;margin-top:56px;height:300px">
+              <sc-for list="{{ arrCards }}" as="c" hint-placeholder-count="0">
+                <div style="{{ c.outer }}"><div onMouseMove="{{ c.onMove }}" onMouseLeave="{{ c.onLeave }}" style="{{ c.tilt }}"><div style="{{ c.card }}">
+                  <div style="{{ c.imgWrap }}"><sc-if value="{{ c.hasImg }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ c.alt }}" style="{{ c.imgStyle }}"></div></sc-if><sc-if value="{{ c.noImg }}"><div role="img" aria-label="{{ c.alt }}" style="{{ c.ph }}">{{ c.initials }}</div></sc-if></div>
+                  <div style="{{ c.nameStyle }}">{{ c.name }}</div><div style="{{ c.metaStyle }}">{{ c.meta }}</div><div aria-hidden="true" style="{{ c.holo }}"></div>
+                </div></div></div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="1b" style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;gap:12px;align-items:center"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:4px 8px;border-radius:6px;background:#F2EFE8;color:#0C0C11;font-weight:500">1b</span><span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#8E8C9C;letter-spacing:.08em">HUB · MOBILE 390 — swipe the orbit</span></div>
+      <div onPointerDown="{{ mDown }}" onPointerUp="{{ mUp }}" style="position:relative;width:390px;height:844px;overflow:hidden;border-radius:44px;border:1px solid rgba(242,239,232,.14);background:radial-gradient(ellipse 80% 40% at 50% 32%, rgba(130,120,255,.12), transparent 70%), #05050A;touch-action:pan-y;user-select:none">
+        <div style="{{ mPortal.map }}">
+          <sc-for list="{{ mStars }}" as="s" hint-placeholder-count="0"><div style="{{ s.style }}"></div></sc-for>
+          <div style="position:absolute;left:24px;right:24px;top:58px;display:flex;justify-content:space-between;align-items:baseline">
+            <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:32px;color:#F2EFE8">Collections</div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#C9C6D6">{{ totalCollected }} collected</div>
+          </div>
+          <div style="{{ mBig.wrap }}">
+            <div style="{{ mBig.sphere }}"></div>
+            <svg width="206" height="206" viewBox="0 0 206 206" style="position:absolute;left:-18px;top:-18px;overflow:visible">
+              <circle cx="103" cy="103" r="97" fill="none" stroke="rgba(242,239,232,0.16)" strokeWidth="1.5"></circle>
+              <circle cx="103" cy="103" r="97" fill="none" stroke="{{ mBig.ringColor }}" strokeWidth="3" strokeLinecap="round" strokeDasharray="{{ mBig.dash }}" transform="rotate(-90 103 103)"></circle>
+            </svg>
+          </div>
+          <div style="position:absolute;left:24px;right:24px;top:400px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8E8C9C">{{ mBig.index }}</div>
+            <div style="{{ mBig.nameStyle }}">{{ mBig.name }}</div>
+            <div style="font-family:'Instrument Serif',serif;font-size:22px;color:#C9C6D6">{{ mBig.count }}</div>
+          </div>
+          <div style="position:absolute;left:24px;right:24px;top:560px;display:flex;gap:10px;align-items:center">
+            <button onClick="{{ mPrev }}" aria-label="Previous universe" style="width:52px;height:52px;flex:none;border-radius:50%;border:1px solid rgba(242,239,232,.22);background:transparent;color:#F2EFE8;font-size:20px;cursor:pointer">‹</button>
+            <button onClick="{{ mEnter }}" style="flex:1;height:52px;border-radius:999px;border:none;background:#F2EFE8;color:#0C0C11;font-weight:700;font-size:16px;cursor:pointer">Enter universe</button>
+            <button onClick="{{ mNext }}" aria-label="Next universe" style="width:52px;height:52px;flex:none;border-radius:50%;border:1px solid rgba(242,239,232,.22);background:transparent;color:#F2EFE8;font-size:20px;cursor:pointer">›</button>
+          </div>
+          <div style="position:absolute;left:-55px;top:685px;width:500px;height:300px;border-radius:50%;border:1px solid rgba(242,239,232,.14)"></div>
+          <sc-for list="{{ mItems }}" as="it" hint-placeholder-count="0"><div role="{{ it.role }}" aria-label="{{ it.aria }}" onClick="{{ it.onClick }}" style="{{ it.style }}"></div></sc-for>
+          <div style="position:absolute;left:0;right:0;bottom:26px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;color:#8E8C9C">SWIPE TO ORBIT</div>
+        </div>
+        <div style="{{ mPortal.overlay }}">
+          <div style="{{ mPortal.content }}">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <button onClick="{{ mBack }}" aria-label="Back to the hub" style="width:44px;height:44px;border-radius:50%;border:1px solid currentColor;background:rgba(0,0,0,.25);color:inherit;cursor:pointer;font-size:18px">←</button>
+              <div style="{{ mArr.emblem.box }}"><div style="{{ mArr.emblem.inner }}"></div>{{ mArr.emblem.text }}</div>
+            </div>
+            <h2 style="{{ mArr.titleStyle }}">{{ mArr.name }}</h2>
+            <div style="{{ mArr.mutedStyle }}">{{ mArr.stats }}</div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:228px;gap:14px;margin-top:8px">
+              <sc-for list="{{ mCards }}" as="c" hint-placeholder-count="0">
+                <div style="{{ c.outer }}"><div style="{{ c.tilt }}"><div style="{{ c.card }}">
+                  <div style="{{ c.imgWrap }}"><sc-if value="{{ c.hasImg }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ c.alt }}" style="{{ c.imgStyle }}"></div></sc-if><sc-if value="{{ c.noImg }}"><div role="img" aria-label="{{ c.alt }}" style="{{ c.ph }}">{{ c.initials }}</div></sc-if></div>
+                  <div style="{{ c.nameStyle }}">{{ c.name }}</div><div style="{{ c.metaStyle }}">{{ c.meta }}</div>
+                </div></div></div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="1c" style="display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;gap:12px;align-items:center"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:4px 8px;border-radius:6px;background:#F2EFE8;color:#0C0C11;font-weight:500">1c</span><span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#8E8C9C;letter-spacing:.08em">UNIVERSE THEME CONTRACT — one object per universe</span></div>
+    <div style="background:#111118;border:1px solid rgba(242,239,232,.08);border-radius:24px;padding:48px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px">
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <h3 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:48px;color:#F2EFE8">The contract</h3>
+        <p style="margin:0;font-size:16px;line-height:1.6;color:#B8B5C4;max-width:620px">The hub and all layout are shared. A universe only overrides these groups. Body text stays in Manrope everywhere; the display font is used for titles and card names.</p>
+        <div style="display:grid;grid-template-columns:150px minmax(0,1fr);border-top:1px solid rgba(242,239,232,.1);font-size:14px;line-height:1.5">
+          <div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);font-family:'IBM Plex Mono',monospace;color:#F2EFE8">color</div><div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);color:#B8B5C4">primary, secondary, accent, bg, surface, ink, inkMuted, onPrimary. ink/bg and onPrimary/primary must pass AA (checked below).</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);font-family:'IBM Plex Mono',monospace;color:#F2EFE8">type</div><div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);color:#B8B5C4">display family, title transform, tracking, weight.</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);font-family:'IBM Plex Mono',monospace;color:#F2EFE8">backdrop</div><div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);color:#B8B5C4">Layered CSS background (gradients + pattern). Also what floods the screen when the portal opens.</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);font-family:'IBM Plex Mono',monospace;color:#F2EFE8">planet</div><div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);color:#B8B5C4">sphere gradient, glow, progress-ring color, orbit (radius, period, phase). How the world looks in the hub.</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);font-family:'IBM Plex Mono',monospace;color:#F2EFE8">card</div><div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);color:#B8B5C4">frame, radius, border, shadow, image well, imageRendering (pixelated | auto), hover effect (holo | glare | halftone).</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);font-family:'IBM Plex Mono',monospace;color:#F2EFE8">motion</div><div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);color:#B8B5C4">enter keyframe, duration, easing, stagger, order (linear | scatter), portal shape (circle | diagonal).</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);font-family:'IBM Plex Mono',monospace;color:#F2EFE8">particle</div><div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);color:#B8B5C4">Shape and colors of the favorite burst (designed in the collection round).</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);font-family:'IBM Plex Mono',monospace;color:#F2EFE8">emblem</div><div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);color:#B8B5C4">Small glyph at 32–36px, used in headers, dock and command palette.</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);font-family:'IBM Plex Mono',monospace;color:#F2EFE8">source</div><div style="padding:14px 0;border-bottom:1px solid rgba(242,239,232,.1);color:#B8B5C4">API adapter id + image kind (pixel | portrait | none). The card picks its image treatment from this.</div>
+        </div>
+      </div>
+      <pre style="margin:0;padding:28px;border-radius:16px;background:#08080C;border:1px solid rgba(242,239,232,.08);font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.65;color:#C9C6D6;overflow:auto;white-space:pre">// universes/types.ts
+export interface UniverseTheme {
+  id: string;                 // 'pokemon'
+  name: string;
+  source: { adapter: string; image: 'pixel' | 'portrait' | 'none' };
+  color: {
+    primary: string; secondary: string; accent: string;
+    bg: string; surface: string;
+    ink: string; inkMuted: string; onPrimary: string;
+  };
+  type: {
+    display: string;          // font-family stack
+    transform: 'none' | 'uppercase';
+    tracking: string; weight: number;
+  };
+  backdrop: string;           // CSS background layers
+  planet: {
+    sphere: string; glow: string; ring: string;
+    orbit: { rx: number; ry: number; period: number; phase: number };
+  };
+  card: {
+    radius: string; border: string; shadow: string;
+    frame: string; well: string;
+    imageRendering: 'pixelated' | 'auto';
+    hover: 'holo' | 'glare' | 'halftone';
+  };
+  motion: {
+    enter: { from: Keyframe; to: Keyframe };
+    duration: number; easing: string;
+    stagger: number; order: 'linear' | 'scatter';
+    portal: 'circle' | 'diagonal';
+  };
+  particle: { shape: 'spark' | 'drop' | 'burst'; colors: string[] };
+  emblem: React.ReactNode;
+}
+
+// Adding Star Wars = universes/star-wars/theme.ts
+// + an adapter for its API. Nothing else changes.</pre>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+      <sc-for list="{{ sheets }}" as="t" hint-placeholder-count="3">
+        <div style="{{ t.sheetStyle }}">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="display:flex;gap:14px;align-items:center"><div style="{{ t.emblem.box }}"><div style="{{ t.emblem.inner }}"></div>{{ t.emblem.text }}</div><div style="{{ t.mutedMono }}">{{ t.api }}</div></div>
+            <div style="{{ t.tagStyle }}">{{ t.tag }}</div>
+          </div>
+          <h3 style="{{ t.titleStyle }}">{{ t.name }}</h3>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="{{ t.mutedMono }}">COLOR</div>
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+              <sc-for list="{{ t.swatches }}" as="sw" hint-placeholder-count="8"><div style="{{ sw.style }}"><span>{{ sw.key }}</span><span style="opacity:.8">{{ sw.hex }}</span></div></sc-for>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <sc-for list="{{ t.contrasts }}" as="cr" hint-placeholder-count="2"><div style="{{ t.chipStyle }}">{{ cr.label }} · {{ cr.value }} · {{ cr.pass }}</div></sc-for>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="{{ t.mutedMono }}">DISPLAY TYPE · {{ t.fontLabel }}</div>
+            <div style="{{ t.typeSample }}">{{ t.sampleName }}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:start">
+            <div style="height:270px">
+              <div style="{{ t.sample.outer }}"><div onMouseMove="{{ t.sample.onMove }}" onMouseLeave="{{ t.sample.onLeave }}" style="{{ t.sample.tilt }}"><div style="{{ t.sample.card }}">
+                <div style="{{ t.sample.imgWrap }}"><sc-if value="{{ t.sample.hasImg }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ t.sample.alt }}" style="{{ t.sample.imgStyle }}"></div></sc-if><sc-if value="{{ t.sample.noImg }}"><div role="img" aria-label="{{ t.sample.alt }}" style="{{ t.sample.ph }}">{{ t.sample.initials }}</div></sc-if></div>
+                <div style="{{ t.sample.nameStyle }}">{{ t.sample.name }}</div><div style="{{ t.sample.metaStyle }}">{{ t.sample.meta }}</div><div aria-hidden="true" style="{{ t.sample.holo }}"></div>
+              </div></div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="{{ t.mutedMono }}">CARD · hover me</div>
+              <sc-for list="{{ t.cardTokens }}" as="ck" hint-placeholder-count="4"><div style="{{ t.rowStyle }}"><span style="{{ t.mutedMono }}">{{ ck.k }}</span><span>{{ ck.v }}</span></div></sc-for>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="{{ t.mutedMono }}">SIGNATURE ENTRY · {{ t.motionName }}</div>
+              <button onClick="{{ t.replay }}" style="{{ t.buttonStyle }}">Replay</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;height:170px">
+              <sc-for list="{{ t.minis }}" as="c" hint-placeholder-count="3">
+                <div style="{{ c.outer }}"><div style="{{ c.tilt }}"><div style="{{ c.card }}">
+                  <div style="{{ c.imgWrap }}"><sc-if value="{{ c.hasImg }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ c.alt }}" style="{{ c.imgStyle }}"></div></sc-if><sc-if value="{{ c.noImg }}"><div role="img" aria-label="{{ c.alt }}" style="{{ c.ph }}">{{ c.initials }}</div></sc-if></div>
+                  <div style="{{ c.nameStyle }}">{{ c.name }}</div>
+                </div></div></div>
+              </sc-for>
+            </div>
+            <div style="{{ t.specStyle }}">{{ t.motionSpec }}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px">
+            <div style="display:flex;flex-direction:column;gap:8px"><div style="{{ t.mutedMono }}">PORTAL</div><div style="font-size:14px;line-height:1.5">{{ t.portalName }}</div></div>
+            <div style="display:flex;flex-direction:column;gap:8px"><div style="{{ t.mutedMono }}">PARTICLES · {{ t.particleShape }}</div><div style="display:flex;gap:6px"><sc-for list="{{ t.particles }}" as="pt" hint-placeholder-count="4"><div style="{{ pt.style }}"></div></sc-for></div></div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div id="1d" style="display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;gap:12px;align-items:center"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:4px 8px;border-radius:6px;background:#F2EFE8;color:#0C0C11;font-weight:500">1d</span><span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#8E8C9C;letter-spacing:.08em">MOTION SPEC · HUB + PORTAL</span></div>
+    <div style="background:#111118;border:1px solid rgba(242,239,232,.08);border-radius:24px;padding:48px;display:flex;flex-direction:column;gap:28px">
+      <h3 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:48px;color:#F2EFE8">Travel takes about one second</h3>
+      <div style="display:grid;grid-template-columns:200px 150px 260px minmax(0,1.3fr) minmax(0,1fr);font-size:14px;line-height:1.55;color:#B8B5C4">
+        <div style="padding:12px 16px 12px 0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:#8E8C9C;border-bottom:1px solid rgba(242,239,232,.14)">INTERACTION</div><div style="padding:12px 16px 12px 0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:#8E8C9C;border-bottom:1px solid rgba(242,239,232,.14)">TIMING</div><div style="padding:12px 16px 12px 0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:#8E8C9C;border-bottom:1px solid rgba(242,239,232,.14)">EASING</div><div style="padding:12px 16px 12px 0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:#8E8C9C;border-bottom:1px solid rgba(242,239,232,.14)">IMPLEMENTATION</div><div style="padding:12px 0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:#8E8C9C;border-bottom:1px solid rgba(242,239,232,.14)">PREFERS-REDUCED-MOTION</div>
+
+        <div style="padding:16px 16px 16px 0;color:#F2EFE8;border-bottom:1px solid rgba(242,239,232,.08)">Orbit (idle)</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">60–200s / revolution</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">linear</div><div style="padding:16px 16px 16px 0;border-bottom:1px solid rgba(242,239,232,.08)">Motion <code>useAnimationFrame</code> writes <code>transform</code> to each planet. Ellipse position + depth scale (0.72–1.1); planets behind the core dim and drop z-index. Cursor parallax on the starfield (±12px).</div><div style="padding:16px 0;border-bottom:1px solid rgba(242,239,232,.08)">Orbit frozen at fixed phases. No parallax.</div>
+
+        <div style="padding:16px 16px 16px 0;color:#F2EFE8;border-bottom:1px solid rgba(242,239,232,.08)">Planet hover / focus</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">~250ms</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">exp. lerp k=4/s · scale 1→1.12</div><div style="padding:16px 16px 16px 0;border-bottom:1px solid rgba(242,239,232,.08)">Whole orbit slows to 8% speed, so the target is easy to hit. CTA "Enter universe" fades in (160ms). Same on keyboard focus; Enter/Space travels.</div><div style="padding:16px 0;border-bottom:1px solid rgba(242,239,232,.08)">CTA fade only.</div>
+
+        <div style="padding:16px 16px 16px 0;color:#F2EFE8;border-bottom:1px solid rgba(242,239,232,.08)">Portal · dive</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">0 → 1000ms</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">cubic-bezier(.6,0,.35,1)</div><div style="padding:16px 16px 16px 0;border-bottom:1px solid rgba(242,239,232,.08)">Hub scales 1→2.6 from the planet's position, blur 0→8px, opacity →0.15. Event-horizon ring in the universe's ring color grows from the planet (380ms), then expands ×34 and fades (900ms).</div><div style="padding:16px 0;border-bottom:1px solid rgba(242,239,232,.08)">Skipped.</div>
+
+        <div style="padding:16px 16px 16px 0;color:#F2EFE8;border-bottom:1px solid rgba(242,239,232,.08)">Portal · open</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">380 → 1130ms</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">cubic-bezier(.7,0,.15,1)</div><div style="padding:16px 16px 16px 0;border-bottom:1px solid rgba(242,239,232,.08)">Universe backdrop revealed with <code>clip-path</code>: <code>circle()</code> from the planet (Pokémon, Rick and Morty) or a diagonal panel wipe <code>polygon()</code> (Marvel). Ship it with the View Transitions API on route change (<code>::view-transition-new(root)</code> keyframes); the overlay version shown here is the fallback. Optional WebGL: a noise-displaced edge for the Rick and Morty portal, falling back to this circle.</div><div style="padding:16px 0;border-bottom:1px solid rgba(242,239,232,.08)">250ms crossfade.</div>
+
+        <div style="padding:16px 16px 16px 0;color:#F2EFE8;border-bottom:1px solid rgba(242,239,232,.08)">Arrival</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">from 1050ms</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">header 600ms cubic-bezier(.2,.8,.2,1)</div><div style="padding:16px 16px 16px 0;border-bottom:1px solid rgba(242,239,232,.08)">Header rises 16px and fades in, then the cards run the universe's signature entry (see 1c). Motion variants with <code>custom=index</code>; delay = order[index] × stagger.</div><div style="padding:16px 0;border-bottom:1px solid rgba(242,239,232,.08)">Cards fade in, 220ms, 30ms stagger.</div>
+
+        <div style="padding:16px 16px 16px 0;color:#F2EFE8;border-bottom:1px solid rgba(242,239,232,.08)">Return to hub</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">650–700ms</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">cubic-bezier(.2,.8,.2,1)</div><div style="padding:16px 16px 16px 0;border-bottom:1px solid rgba(242,239,232,.08)">Reverse: the clip closes back into the planet while the hub zooms out from 2.6 to 1.</div><div style="padding:16px 0;border-bottom:1px solid rgba(242,239,232,.08)">250ms crossfade.</div>
+
+        <div style="padding:16px 16px 16px 0;color:#F2EFE8">Card tilt + foil</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px">180ms follow · 400ms reset</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px">ease-out</div><div style="padding:16px 16px 16px 0">rotateX ±8°, rotateY ±10°, scale 1.03. Pointer position goes to <code>--mx/--my</code>; the hover layer (holo / glare / halftone) reads them. Pointer devices only.</div><div style="padding:16px 0">No tilt. Hover layer fades in, static.</div>
+      </div>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;reducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;orbitSpeed&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:1,&quot;min&quot;:0,&quot;max&quot;:4,&quot;step&quot;:0.25,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;showSignals&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Hub&quot;}}">
+const CX = 720, CY = 470, TAU = Math.PI * 2;
+const MONO = "'IBM Plex Mono', ui-monospace, monospace";
+const SANS = "'Manrope', system-ui, sans-serif";
+const PK = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+const RM = 'https://rickandmortyapi.com/api/character/avatar/';
+function lum(h) { const n = h.replace('#', ''); const c = [0, 2, 4].map(i => { const v = parseInt(n.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+function ratio(a, b) { const A = lum(a), B = lum(b); return (Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05); }
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const fmt = n => n.toLocaleString('en-US');
+const TILT = { height: '100%', transition: 'transform 180ms ease-out', transformStyle: 'preserve-3d', willChange: 'transform' };
+const BOX = { position: 'relative', overflow: 'hidden', height: '100%', boxSizing: 'border-box', padding: 10, display: 'flex', flexDirection: 'column', gap: 6 };
+const HOLO = { position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 'var(--h, 0)', transition: 'opacity 300ms ease' };
+
+const THEMES = {
+  pokemon: {
+    id: 'pokemon', name: 'Pokémon', api: 'PokéAPI', tag: 'live', collected: 37, total: 1025, size: 84, ring: '#FFCB05',
+    orbit: { rx: 300, ry: 95, rev: 1 / 70, phase: 0.5 },
+    color: { primary: '#CC2A0B', secondary: '#FFCB05', accent: '#3DD6FF', bg: '#0B1026', surface: '#161D45', ink: '#F4F6FF', inkMuted: '#A9B1DA', onPrimary: '#FFFFFF' },
+    type: { display: "'Lilita One', sans-serif", label: 'Lilita One', transform: 'none', tracking: '0.01em', weight: 400 },
+    backdrop: 'radial-gradient(circle at 1px 1px, rgba(255,203,5,.16) 1px, transparent 1.6px) 0 0/22px 22px, radial-gradient(ellipse at 78% -10%, rgba(204,42,11,.55), transparent 60%), radial-gradient(ellipse at 4% 110%, rgba(61,214,255,.26), transparent 55%), #0B1026',
+    sphere: 'radial-gradient(circle at 32% 28%, #FFF7C9 0%, #FFCB05 24%, #E5590F 58%, #6B1306 88%, #2A0702 100%)', glow: 'rgba(255,190,40,.42)',
+    emblem: {
+      box: { width: 34, height: 34, borderRadius: '50%', background: 'linear-gradient(180deg,#CC2A0B 0 44%,#0B1026 44% 56%,#F4F6FF 56% 100%)', border: '2px solid #0B1026', boxShadow: '0 0 0 2px #FFCB05', display: 'grid', placeItems: 'center', flex: 'none' },
+      inner: { width: 10, height: 10, borderRadius: '50%', background: '#F4F6FF', border: '3px solid #0B1026' }, text: ''
+    },
+    card: {
+      tokens: [['frame', 'TCG gold + navy keyline'], ['radius', '16px'], ['well', 'sky disc, pixelated sprite'], ['hover', 'holographic foil']],
+      box: { ...BOX, background: 'linear-gradient(160deg,#FFF6CF 0%,#FFE27A 100%)', border: '4px solid #FFCB05', borderRadius: 16, boxShadow: '0 0 0 2px #1A1D4A, 0 22px 40px -12px rgba(0,0,0,.6)', color: '#1A1D4A' },
+      well: { flex: 1, minHeight: 0, borderRadius: 10, background: 'radial-gradient(circle at 50% 45%, #FFFFFF 0%, #D6ECFF 68%, #A9CFF2 100%)', border: '2px solid #1A1D4A', display: 'grid', placeItems: 'center', overflow: 'hidden' },
+      img: { width: '92%', height: '92%', backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', imageRendering: 'pixelated' },
+      ph: {},
+      name: { fontFamily: "'Lilita One', sans-serif", fontSize: 21, lineHeight: 1 },
+      meta: { fontFamily: MONO, fontSize: 11, color: '#3A3F75' },
+      holo: { ...HOLO, mixBlendMode: 'color-dodge', background: 'radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.75) 0%, transparent 42%), linear-gradient(115deg, transparent 12%, rgba(255,0,170,.38) 30%, rgba(0,230,255,.38) 48%, rgba(255,240,0,.38) 66%, transparent 84%)', backgroundSize: '100% 100%, 220% 220%', backgroundPosition: 'center, var(--mx,50%) var(--my,50%)' }
+    },
+    motion: { name: 'Card deal', spec: 'rotateY −100° → 0 · 620ms · cubic-bezier(.34,1.56,.64,1) · stagger 70ms · linear order', portal: 'Circle iris from the planet, gold event horizon.', dur: 620, ease: 'cubic-bezier(.34,1.56,.64,1)', stagger: 70, order: [0, 1, 2, 3, 4, 5], hidden: () => 'perspective(900px) rotateY(-100deg) translateZ(-40px)', clip: 'circle' },
+    particle: { shape: 'sparks', colors: ['#FFCB05', '#FFFFFF', '#3DD6FF', '#CC2A0B'] },
+    stats: '37 of 1,025 collected · pixel sprites from PokéAPI',
+    chars: [
+      { name: 'Pikachu', meta: '#025 · Electric', img: PK + '25.png' }, { name: 'Bulbasaur', meta: '#001 · Grass / Poison', img: PK + '1.png' },
+      { name: 'Charmander', meta: '#004 · Fire', img: PK + '4.png' }, { name: 'Squirtle', meta: '#007 · Water', img: PK + '7.png' },
+      { name: 'Gengar', meta: '#094 · Ghost / Poison', img: PK + '94.png' }, { name: 'Eevee', meta: '#133 · Normal', img: PK + '133.png' }
+    ], altPrefix: 'Pixel sprite of '
+  },
+  rickmorty: {
+    id: 'rickmorty', name: 'Rick and Morty', api: 'Rick and Morty API', tag: 'live', collected: 12, total: 826, size: 72, ring: '#97CE4C',
+    orbit: { rx: 470, ry: 150, rev: 1 / 110, phase: 2.5 },
+    color: { primary: '#97CE4C', secondary: '#00B5CC', accent: '#F0E14A', bg: '#04100D', surface: '#0C1F19', ink: '#EAFFD0', inkMuted: '#9DBF8A', onPrimary: '#04100D' },
+    type: { display: "'Rubik Wet Paint', cursive", label: 'Rubik Wet Paint', transform: 'none', tracking: '0', weight: 400 },
+    backdrop: 'radial-gradient(circle at 76% 28%, rgba(151,206,76,.38), transparent 38%), radial-gradient(circle at 16% 84%, rgba(0,181,204,.26), transparent 42%), repeating-radial-gradient(circle at 76% 28%, rgba(151,206,76,.07) 0 2px, transparent 2px 26px), #04100D',
+    sphere: 'repeating-conic-gradient(from 10deg at 62% 58%, rgba(4,16,13,0) 0 16deg, rgba(4,16,13,.22) 16deg 26deg), radial-gradient(circle at 30% 30%, #F0FFC4 0%, #97CE4C 26%, #1F8A64 60%, #063326 86%, #021510 100%)', glow: 'rgba(151,206,76,.45)',
+    emblem: {
+      box: { width: 34, height: 34, borderRadius: '50%', background: 'conic-gradient(from 20deg,#97CE4C,#00B5CC,#EAFFD0,#97CE4C,#1F7A5A,#97CE4C)', boxShadow: '0 0 18px rgba(151,206,76,.6)', display: 'grid', placeItems: 'center', flex: 'none' },
+      inner: { width: 14, height: 14, borderRadius: '50%', background: 'radial-gradient(circle,#EAFFD0,#97CE4C)' }, text: ''
+    },
+    card: {
+      tokens: [['frame', 'neon tube + outer glow'], ['radius', '28 / 10 / 28 / 10px'], ['well', 'square portrait, cover'], ['hover', 'portal-green glare']],
+      box: { ...BOX, background: 'linear-gradient(180deg,#0E2620,#081712)', border: '2px solid #97CE4C', borderRadius: '28px 10px 28px 10px', boxShadow: '0 0 0 1px rgba(151,206,76,.2), 0 0 28px rgba(151,206,76,.28)', color: '#EAFFD0' },
+      well: { flex: 1, minHeight: 0, borderRadius: '22px 6px 22px 6px', overflow: 'hidden', border: '1px solid rgba(151,206,76,.5)', background: '#0C1F19' },
+      img: { width: '100%', height: '100%', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' },
+      ph: {},
+      name: { fontFamily: SANS, fontWeight: 800, fontSize: 16, lineHeight: 1.1 },
+      meta: { fontFamily: MONO, fontSize: 11, color: '#9DBF8A' },
+      holo: { ...HOLO, mixBlendMode: 'screen', background: 'radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(151,206,76,.5) 0%, rgba(0,181,204,.18) 30%, transparent 55%)' }
+    },
+    motion: { name: 'Portal pop', spec: 'scale .15 + rotate −30° + blur 10px → 1 · 700ms · cubic-bezier(.22,1.5,.36,1) · stagger 55ms · scatter order', portal: 'Circle iris, green ring. Optional WebGL goo edge.', dur: 700, ease: 'cubic-bezier(.22,1.5,.36,1)', stagger: 55, order: [2, 0, 4, 1, 5, 3], hidden: () => 'scale(.15) rotate(-30deg)', blur: true, clip: 'circle' },
+    particle: { shape: 'goo drops', colors: ['#97CE4C', '#00B5CC', '#F0E14A', '#EAFFD0'] },
+    stats: '12 of 826 collected · portraits from the Rick and Morty API',
+    chars: [
+      { name: 'Rick Sanchez', meta: 'Human · Alive', img: RM + '1.jpeg' }, { name: 'Morty Smith', meta: 'Human · Alive', img: RM + '2.jpeg' },
+      { name: 'Summer Smith', meta: 'Human · Alive', img: RM + '3.jpeg' }, { name: 'Beth Smith', meta: 'Human · Alive', img: RM + '4.jpeg' },
+      { name: 'Jerry Smith', meta: 'Human · Alive', img: RM + '5.jpeg' }, { name: 'Mr. Meeseeks', meta: 'Humanoid · Unknown', img: RM + '242.jpeg' }
+    ], altPrefix: 'Portrait of '
+  },
+  marvel: {
+    id: 'marvel', name: 'Marvel', api: 'Hypothetical', tag: 'proof', collected: 0, total: null, size: 64, ring: '#FFD400',
+    orbit: { rx: 600, ry: 195, rev: 1 / 150, phase: 4.3 },
+    color: { primary: '#D81E24', secondary: '#FFD400', accent: '#2A6FDB', bg: '#120808', surface: '#F3ECDC', ink: '#F7F1E3', inkMuted: '#C9B9A6', onPrimary: '#FFFFFF' },
+    type: { display: "'Anton', sans-serif", label: 'Anton', transform: 'uppercase', tracking: '0.01em', weight: 400 },
+    backdrop: 'radial-gradient(circle, rgba(216,30,36,.32) 1.4px, transparent 1.9px) 0 0/10px 10px, radial-gradient(ellipse at 85% 0%, rgba(216,30,36,.45), transparent 55%), linear-gradient(160deg, #2A0A0A 0%, #120808 60%)',
+    sphere: 'radial-gradient(circle, rgba(18,8,8,.35) 1.1px, transparent 1.5px) 0 0/7px 7px, radial-gradient(circle at 30% 30%, #FFC2B8 0%, #D81E24 34%, #7A0C10 74%, #220304 100%)', glow: 'rgba(216,30,36,.5)',
+    emblem: {
+      box: { height: 32, padding: '0 9px', background: '#D81E24', display: 'grid', placeItems: 'center', fontFamily: "'Anton', sans-serif", fontSize: 22, color: '#FFFFFF', letterSpacing: '.02em', flex: 'none' },
+      inner: { display: 'none' }, text: 'M'
+    },
+    card: {
+      tokens: [['frame', 'comic panel, 4px ink'], ['radius', '2px'], ['well', 'halftone panel'], ['hover', 'halftone flash']],
+      box: { ...BOX, background: '#F3ECDC', border: '4px solid #0A0A0A', borderRadius: 2, boxShadow: '7px 7px 0 #D81E24', color: '#0A0A0A' },
+      well: { flex: 1, minHeight: 0, border: '3px solid #0A0A0A', background: 'radial-gradient(circle, rgba(10,10,10,.2) 1.2px, transparent 1.6px) 0 0/8px 8px, linear-gradient(135deg,#FFD400,#F2A900)', display: 'grid', placeItems: 'center', overflow: 'hidden' },
+      img: {},
+      ph: { fontFamily: "'Anton', sans-serif", fontSize: 52, color: '#0A0A0A', lineHeight: 1 },
+      name: { fontFamily: "'Anton', sans-serif", fontSize: 21, lineHeight: 1, textTransform: 'uppercase', letterSpacing: '.02em' },
+      meta: { fontFamily: MONO, fontSize: 11, color: '#5B4E3E' },
+      holo: { ...HOLO, mixBlendMode: 'multiply', background: 'radial-gradient(circle, rgba(216,30,36,.6) 1.5px, transparent 1.9px) 0 0/9px 9px', WebkitMaskImage: 'radial-gradient(circle at var(--mx,50%) var(--my,50%), #000 0%, transparent 55%)', maskImage: 'radial-gradient(circle at var(--mx,50%) var(--my,50%), #000 0%, transparent 55%)' }
+    },
+    motion: { name: 'Panel slam', spec: 'translateY −70px + rotate ±4° + scale 1.12 → 1 · 380ms · cubic-bezier(.2,.9,.25,1.3) · stagger 80ms · linear order', portal: 'Diagonal panel wipe, left to right.', dur: 380, ease: 'cubic-bezier(.2,.9,.25,1.3)', stagger: 80, order: [0, 1, 2, 3, 4, 5], hidden: i => `translateY(-70px) rotate(${i % 2 ? 4 : -4}deg) scale(1.12)`, clip: 'diag' },
+    particle: { shape: 'comic bursts', colors: ['#D81E24', '#FFD400', '#2A6FDB', '#F7F1E3'] },
+    stats: 'Hypothetical theme · no API wired yet · image slots shown',
+    chars: [
+      { name: 'Spider-Man', meta: 'Earth-616' }, { name: 'Storm', meta: 'Earth-616' }, { name: 'Black Panther', meta: 'Earth-616' },
+      { name: 'Captain Marvel', meta: 'Earth-616' }, { name: 'Wolverine', meta: 'Earth-616' }, { name: 'Scarlet Witch', meta: 'Earth-616' }
+    ], altPrefix: 'Image placeholder for '
+  }
+};
+const LIVE = ['pokemon', 'rickmorty', 'marvel'];
+const SIGNALS = [
+  { id: 'starwars', name: 'Star Wars', phase: 0.9 }, { id: 'ghibli', name: 'Studio Ghibli', phase: 2.3 },
+  { id: 'harrypotter', name: 'Harry Potter', phase: 3.7 }, { id: 'digimon', name: 'Digimon', phase: 5.3 }
+];
+const SIG_ORBIT = { rx: 690, ry: 250, rev: 1 / 200 };
+function sphereStyle(t, s) { return { position: 'absolute', inset: 0, borderRadius: '50%', background: t.sphere, boxShadow: `inset ${-s * .16}px ${-s * .2}px ${s * .35}px rgba(0,0,0,.65), 0 0 ${s * .8}px ${t.glow}` }; }
+function titleStyle(t, size) { return { margin: 0, fontFamily: t.type.display, fontSize: size, lineHeight: .9, fontWeight: t.type.weight, textTransform: t.type.transform, letterSpacing: t.type.tracking, color: t.color.ink }; }
+function makeStars(n, w, h, seed) { const r = rng(seed); return Array.from({ length: n }, () => { const big = r() > .93; const s = big ? 2.2 : r() * 1.4 + .5; return { style: { position: 'absolute', left: r() * w, top: r() * h, width: s, height: s, borderRadius: '50%', background: '#F2EFE8', opacity: big ? .9 : r() * .55 + .15, boxShadow: big ? '0 0 6px rgba(242,239,232,.8)' : 'none' } }; }); }
+const STARS = makeStars(190, 1500, 960, 7);
+const MSTARS = makeStars(70, 390, 844, 3);
+
+class Component extends DCLogic {
+  state = { hover: null, travel: null, phase: 'idle', origin: { x: CX, y: CY }, sheetOn: {}, mFocus: 0, mSwap: false, mPhase: 'idle' };
+  t = 0; speed = 1; last = 0; mx = 0; my = 0; px = 0; py = 0; pos = {}; hs = {}; timers = [];
+
+  reduce() { return !!this.props.reducedMotion || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  componentDidMount() {
+    this.tick(performance.now());
+    this.later(400, () => this.setState({ sheetOn: { pokemon: true, rickmorty: true, marvel: true } }));
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); this.timers.forEach(clearTimeout); }
+  later(ms, fn) { this.timers.push(setTimeout(fn, ms)); }
+
+  tick = now => {
+    const dt = Math.min(0.05, (now - (this.last || now)) / 1000); this.last = now;
+    const reduce = this.reduce();
+    const target = reduce || this.state.phase !== 'idle' ? 0 : (this.state.hover ? 0.08 : 1) * (this.props.orbitSpeed ?? 1);
+    this.speed += (target - this.speed) * Math.min(1, dt * 4);
+    this.t += dt * this.speed;
+    if (!reduce) { this.px += (this.mx - this.px) * 0.05; this.py += (this.my - this.py) * 0.05; }
+    if (this.starEl) this.starEl.style.transform = `translate(${this.px * -12}px, ${this.py * -12}px)`;
+    if (this.mapEl) {
+      this.mapEl.querySelectorAll('[data-planet]').forEach(el => { try {
+        const id = el.getAttribute('data-planet');
+        const th = THEMES[id]; const sig = SIGNALS.find(s => s.id === id);
+        const o = th ? th.orbit : { ...SIG_ORBIT, phase: sig.phase };
+        const a = o.phase + this.t * o.rev * TAU * 6;
+        const x = CX + Math.cos(a) * o.rx, y = CY + Math.sin(a) * o.ry, d = Math.sin(a);
+        const goal = this.state.hover === id && !reduce ? 1.12 : 1;
+        this.hs[id] = (this.hs[id] ?? 1) + (goal - (this.hs[id] ?? 1)) * Math.min(1, dt * 10);
+        const s = (0.72 + 0.38 * (d + 1) / 2) * this.hs[id];
+        el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${s})`;
+        el.style.zIndex = d > 0 ? 30 : 5;
+        if (el.firstElementChild) el.firstElementChild.style.filter = d > 0 ? 'none' : `brightness(${0.5 + 0.5 * (d + 1)})`;
+        const lab = el.querySelector('[data-label]');
+        if (lab) { const right = x > 1180 || (x < CX && x > 260); lab.style.visibility = (Math.abs(x - CX) < 300 && Math.abs(y - CY) < 110) ? 'hidden' : 'visible'; const off = (el.offsetWidth + 26) + 'px'; lab.style.left = right ? 'auto' : off; lab.style.right = right ? off : 'auto'; lab.style.textAlign = right ? 'right' : 'left'; lab.style.alignItems = right ? 'flex-end' : 'flex-start'; }
+        this.pos[id] = { x, y };
+      } catch (err) { } });
+    }
+    this.raf = requestAnimationFrame(this.tick);
+  };
+
+  travel(id) {
+    if (!THEMES[id] || this.state.phase !== 'idle') return;
+    const p = this.pos[id] || { x: CX, y: CY };
+    this.setState({ travel: id, phase: 'zoom', origin: p, hover: null });
+    const r = this.reduce();
+    this.later(r ? 20 : 380, () => this.setState({ phase: 'open' }));
+    this.later(r ? 260 : 1050, () => this.setState({ phase: 'arrived' }));
+  }
+  back() {
+    this.setState({ phase: 'closing' });
+    this.later(this.reduce() ? 260 : 720, () => this.setState({ phase: 'idle' }));
+  }
+  mTravel() {
+    if (this.state.mPhase !== 'idle') return;
+    const r = this.reduce();
+    this.setState({ mPhase: 'zoom' });
+    this.later(r ? 20 : 320, () => this.setState({ mPhase: 'open' }));
+    this.later(r ? 260 : 950, () => this.setState({ mPhase: 'arrived' }));
+  }
+  mBack() { this.setState({ mPhase: 'closing' }); this.later(this.reduce() ? 260 : 700, () => this.setState({ mPhase: 'idle' })); }
+  mGo(i) {
+    const n = (i + LIVE.length) % LIVE.length;
+    if (n === this.state.mFocus) return;
+    if (this.reduce()) return this.setState({ mFocus: n });
+    this.setState({ mSwap: true });
+    this.later(170, () => this.setState({ mFocus: n, mSwap: false }));
+  }
+
+  tiltMove = e => {
+    const el = e.currentTarget, r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    if (!this.reduce()) el.style.transform = `perspective(700px) rotateX(${(0.5 - y) * 16}deg) rotateY(${(x - 0.5) * 20}deg) scale(1.03)`;
+    el.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); el.style.setProperty('--my', (y * 100).toFixed(1) + '%'); el.style.setProperty('--h', '1');
+  };
+  tiltLeave = e => { const el = e.currentTarget; el.style.transition = 'transform 400ms cubic-bezier(.2,.8,.2,1)'; el.style.transform = 'none'; el.style.setProperty('--h', '0'); setTimeout(() => { el.style.transition = ''; }, 420); };
+
+  cards(t, entered, reduce, n, sm) {
+    const m = t.motion, C = t.card;
+    return t.chars.slice(0, n).map((ch, i) => {
+      const d = (m.order[i] ?? i) * m.stagger;
+      let outer = { height: '100%', transformOrigin: '50% 60%' };
+      if (!entered) outer = { ...outer, opacity: 0, transform: reduce ? 'none' : m.hidden(i), filter: !reduce && m.blur ? 'blur(10px)' : 'blur(0px)', transition: 'none' };
+      else outer = { ...outer, opacity: 1, transform: 'none', filter: 'blur(0px)', transition: reduce ? `opacity 220ms linear ${i * 30}ms` : `transform ${m.dur}ms ${m.ease} ${d}ms, opacity 160ms linear ${d}ms, filter ${Math.round(m.dur * .8)}ms ease-out ${d}ms` };
+      return {
+        outer, tilt: TILT, card: C.box, imgWrap: C.well, hasImg: !!ch.img, noImg: !ch.img, img: ch.img || '', alt: t.altPrefix + ch.name,
+        imgStyle: ch.img ? { ...C.img, backgroundImage: `url(${ch.img})` } : C.img, ph: sm ? { ...C.ph, fontSize: (C.ph.fontSize || 40) * .6 } : C.ph, initials: ch.name.split(/[\s-]/).map(w => w[0]).join('').slice(0, 2),
+        name: ch.name, nameStyle: { ...C.name, fontSize: sm ? Math.round(C.name.fontSize * .68) : C.name.fontSize }, meta: ch.meta, metaStyle: sm ? { display: 'none' } : C.meta,
+        holo: C.holo, onMove: this.tiltMove, onLeave: this.tiltLeave
+      };
+    });
+  }
+
+  portal(phase, o, t, reduce, maxR) {
+    const trav = phase === 'zoom' || phase === 'open' || phase === 'arrived';
+    const open = phase === 'open' || phase === 'arrived';
+    const clip = op => t.motion.clip === 'diag'
+      ? (op ? 'polygon(-30% 0%, 160% 0%, 130% 100%, -60% 100%)' : 'polygon(-30% 0%, -30% 0%, -60% 100%, -60% 100%)')
+      : `circle(${op ? maxR : 0}px at ${o.x}px ${o.y}px)`;
+    const overlay = { position: 'absolute', inset: 0, zIndex: 100, background: t.backdrop, color: t.color.ink, overflow: 'hidden', visibility: phase === 'idle' ? 'hidden' : 'visible', pointerEvents: open ? 'auto' : 'none' };
+    if (reduce) Object.assign(overlay, { opacity: open ? 1 : 0, transition: 'opacity 250ms ease' });
+    else Object.assign(overlay, { clipPath: clip(open), WebkitClipPath: clip(open), transition: open ? 'clip-path 750ms cubic-bezier(.7,0,.15,1), -webkit-clip-path 750ms cubic-bezier(.7,0,.15,1)' : 'clip-path 650ms cubic-bezier(.5,0,.2,1), -webkit-clip-path 650ms cubic-bezier(.5,0,.2,1)' });
+    const map = { position: 'absolute', inset: 0, transformOrigin: `${o.x}px ${o.y}px` };
+    if (reduce) Object.assign(map, { opacity: trav ? .3 : 1, transition: 'opacity 250ms ease' });
+    else Object.assign(map, trav
+      ? { transform: 'scale(2.6)', filter: 'blur(8px)', opacity: .15, transition: 'transform 1000ms cubic-bezier(.6,0,.35,1), filter 900ms ease-in, opacity 900ms ease-in' }
+      : { transform: 'scale(1)', filter: 'blur(0px)', opacity: 1, transition: 'transform 700ms cubic-bezier(.2,.8,.2,1), filter 600ms ease-out, opacity 600ms ease-out' });
+    const ring = { position: 'absolute', left: o.x - 30, top: o.y - 30, width: 60, height: 60, borderRadius: '50%', border: `2px solid ${t.ring}`, boxShadow: `0 0 40px ${t.ring}, inset 0 0 24px ${t.ring}`, zIndex: 90, pointerEvents: 'none' };
+    if (reduce || phase === 'idle' || phase === 'closing' || phase === 'arrived') Object.assign(ring, { opacity: 0, transform: 'scale(0)', transition: 'none' });
+    else if (phase === 'zoom') Object.assign(ring, { opacity: 1, transform: 'scale(1.4)', transition: 'transform 380ms cubic-bezier(.2,.8,.2,1), opacity 200ms ease' });
+    else Object.assign(ring, { opacity: 0, transform: 'scale(34)', transition: 'transform 900ms cubic-bezier(.3,.6,.2,1), opacity 900ms ease-in' });
+    const content = phase === 'arrived'
+      ? { position: 'absolute', inset: 0, opacity: 1, transform: 'none', transition: 'opacity 400ms ease, transform 600ms cubic-bezier(.2,.8,.2,1)' }
+      : { position: 'absolute', inset: 0, opacity: 0, transform: 'translateY(16px)', transition: 'opacity 150ms ease' };
+    return { overlay, map, ring, content };
+  }
+
+  arrival(t, size, pad) {
+    return { name: t.name, api: t.api, emblem: t.emblem, stats: t.stats, titleStyle: titleStyle(t, size), mutedStyle: { fontFamily: MONO, fontSize: 13, color: t.color.inkMuted, letterSpacing: '.04em' } };
+  }
+
+  renderVals() {
+    const reduce = this.reduce();
+    const { hover, phase, origin, sheetOn, mFocus, mSwap, mPhase } = this.state;
+    const showSignals = this.props.showSignals ?? true;
+    const planets = LIVE.map(id => {
+      const t = THEMES[id], s = t.size, box = s + 28, c = box / 2, r = s / 2 + 8, circ = TAU * r, pct = t.total ? t.collected / t.total : 0;
+      const on = hover === id;
+      return {
+        id, live: true, role: 'button', tab: '0', name: t.name,
+        aria: `${t.name}: ${t.total ? `${t.collected} of ${fmt(t.total)} collected` : 'new world, nothing collected yet'}. Enter universe.`,
+        wrap: { position: 'absolute', left: 0, top: 0, width: s, height: s, cursor: 'pointer', outline: 'none', willChange: 'transform', borderRadius: '50%', boxShadow: on ? '0 0 0 2px rgba(242,239,232,.0)' : 'none' },
+        sphere: sphereStyle(t, s), box, vb: `0 0 ${box} ${box}`, c, r, ringColor: t.ring, dash: `${Math.max(0.001, circ * pct)} ${circ}`, rot: `rotate(-90 ${c} ${c})`,
+        labelStyle: { position: 'absolute', left: s + 26, top: '50%', transform: 'translateY(-50%)', whiteSpace: 'nowrap', pointerEvents: 'none', display: 'flex', flexDirection: 'column', gap: 4 },
+        count: t.total ? `${t.collected} / ${fmt(t.total)}` : '0', sub: t.total ? 'collected' : 'collected · new world',
+        cta: 'Enter universe →', ctaStyle: { fontFamily: MONO, fontSize: 12, color: t.ring, opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(-4px)', transition: 'opacity 160ms ease, transform 160ms ease', marginTop: 4 },
+        onEnter: () => this.setState({ hover: id }), onLeave: () => this.setState(st => st.hover === id ? { hover: null } : null),
+        onClick: () => this.travel(id), onKey: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.travel(id); } }
+      };
+    });
+    if (showSignals) SIGNALS.forEach(sg => {
+      const on = hover === sg.id;
+      planets.push({
+        id: sg.id, live: false, role: 'img', tab: '-1', name: sg.name, aria: `${sg.name}: signal detected, coming soon`,
+        wrap: { position: 'absolute', left: 0, top: 0, width: 22, height: 22, cursor: 'default' },
+        sphere: { position: 'absolute', inset: 0, borderRadius: '50%', border: '1px dashed rgba(242,239,232,.45)', background: 'radial-gradient(circle, rgba(242,239,232,.18), transparent 70%)' },
+        labelStyle: { position: 'absolute', left: 48, top: '50%', transform: 'translateY(-50%)', whiteSpace: 'nowrap', pointerEvents: 'none', display: 'flex', flexDirection: 'column', gap: 4, opacity: on ? 1 : .6, transition: 'opacity 200ms' },
+        count: '', sub: on ? 'signal detected · coming soon' : '', cta: '', ctaStyle: { display: 'none' },
+        onEnter: () => this.setState({ hover: sg.id }), onLeave: () => this.setState(st => st.hover === sg.id ? { hover: null } : null), onClick: () => { }, onKey: () => { }
+      });
+    });
+    const tt = THEMES[this.state.travel || 'pokemon'];
+    const p = this.portal(phase, origin, tt, reduce, 1900);
+
+    const mt = THEMES[LIVE[mFocus]];
+    const mcirc = TAU * 97, mpct = mt.total ? mt.collected / mt.total : 0;
+    const order = ['starwars', 'ghibli', 'pokemon', 'rickmorty', 'marvel', 'harrypotter', 'digimon'];
+    const fpos = 2 + mFocus;
+    const mItems = order.map((id, i) => {
+      const th = THEMES[id], s = th ? 40 : 14, deg = (i - fpos) * 24, a = deg * Math.PI / 180;
+      const x = 195 + 250 * Math.sin(a), y = 835 - 150 * Math.cos(a), f = i === fpos;
+      const base = th ? { ...sphereStyle(th, s), inset: 'auto' } : { borderRadius: '50%', border: '1px dashed rgba(242,239,232,.45)' };
+      return {
+        role: th ? 'button' : 'img', aria: th ? `Focus ${th.name}` : `${SIGNALS.find(z => z.id === id).name}, coming soon`,
+        onClick: th ? () => this.mGo(LIVE.indexOf(id)) : () => { },
+        style: { ...base, position: 'absolute', left: 0, top: 0, width: s, height: s, cursor: th ? 'pointer' : 'default', outline: f ? '2px solid #F2EFE8' : 'none', outlineOffset: 5, transform: `translate(${x - s / 2}px, ${y - s / 2}px) scale(${f ? 1.2 : 1})`, opacity: Math.abs(deg) > 80 ? 0 : 1, transition: reduce ? 'none' : 'transform 520ms cubic-bezier(.2,.8,.2,1), opacity 300ms ease' }
+      };
+    });
+    const mBig = {
+      wrap: { position: 'absolute', left: 110, top: 182, width: 170, height: 170, transform: mSwap ? 'scale(.6) translateY(30px)' : 'none', opacity: mSwap ? 0 : 1, transition: mSwap ? 'transform 170ms ease-in, opacity 170ms ease-in' : 'transform 520ms cubic-bezier(.34,1.56,.64,1), opacity 260ms ease' },
+      sphere: sphereStyle(mt, 170), ringColor: mt.ring, dash: `${Math.max(0.001, mcirc * mpct)} ${mcirc}`,
+      index: `World ${mFocus + 1} of ${LIVE.length}`, name: mt.name, nameStyle: { ...titleStyle(mt, 44), color: '#F2EFE8', opacity: mSwap ? 0 : 1, transition: 'opacity 200ms' },
+      count: mt.total ? `${mt.collected} / ${fmt(mt.total)} collected` : 'New world · 0 collected'
+    };
+    const mp = this.portal(mPhase, { x: 195, y: 267 }, mt, reduce, 1000);
+    mp.content = { ...mp.content, padding: '58px 20px 20px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 12 };
+
+    const sheets = LIVE.map(id => {
+      const t = THEMES[id];
+      const swatches = Object.entries(t.color).map(([k, hex]) => ({ key: k, hex, style: { background: hex, color: ratio(hex, '#000000') > ratio(hex, '#FFFFFF') ? '#000' : '#FFF', height: 64, borderRadius: 8, padding: 8, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', fontFamily: MONO, fontSize: 10.5, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.12)' } }));
+      const cr = [['ink / bg', t.color.ink, t.color.bg], ['onPrimary / primary', t.color.onPrimary, t.color.primary]].map(([l, a, b]) => { const v = ratio(a, b); return { label: l, value: v.toFixed(1) + ':1', pass: v >= 7 ? 'AAA' : v >= 4.5 ? 'AA' : 'fail' }; });
+      return {
+        id, name: t.name, api: t.api, emblem: t.emblem, tag: t.tag === 'proof' ? 'hypothetical' : 'live',
+        sheetStyle: { background: t.backdrop, color: t.color.ink, borderRadius: 24, padding: 32, display: 'flex', flexDirection: 'column', gap: 28, border: '1px solid rgba(255,255,255,.08)', fontFamily: SANS },
+        titleStyle: titleStyle(t, 64), mutedMono: { fontFamily: MONO, fontSize: 11, letterSpacing: '.14em', color: t.color.inkMuted },
+        tagStyle: { fontFamily: MONO, fontSize: 11, letterSpacing: '.12em', textTransform: 'uppercase', padding: '5px 10px', borderRadius: 999, background: t.color.primary, color: t.color.onPrimary },
+        chipStyle: { fontFamily: MONO, fontSize: 11, padding: '6px 10px', borderRadius: 999, border: `1px solid ${t.color.inkMuted}`, color: t.color.ink },
+        swatches, contrasts: cr, fontLabel: t.type.label, sampleName: t.chars[0].name,
+        typeSample: { fontFamily: t.type.display, fontSize: 40, lineHeight: 1, textTransform: t.type.transform, letterSpacing: t.type.tracking, color: t.color.secondary },
+        sample: this.cards(t, true, reduce, 1, false)[0],
+        cardTokens: t.card.tokens.map(([k, v]) => ({ k, v })),
+        rowStyle: { display: 'flex', flexDirection: 'column', gap: 2, fontSize: 14, paddingBottom: 8, borderBottom: `1px solid ${t.color.inkMuted}33` },
+        motionName: t.motion.name, motionSpec: t.motion.spec, specStyle: { fontFamily: MONO, fontSize: 12, lineHeight: 1.6, color: t.color.inkMuted },
+        buttonStyle: { minHeight: 36, padding: '0 16px', borderRadius: 999, border: 'none', background: t.color.primary, color: t.color.onPrimary, fontFamily: MONO, fontSize: 12, cursor: 'pointer' },
+        replay: () => { this.setState(st => ({ sheetOn: { ...st.sheetOn, [id]: false } })); this.later(60, () => this.setState(st => ({ sheetOn: { ...st.sheetOn, [id]: true } }))); },
+        minis: this.cards(t, !!sheetOn[id], reduce, 3, true),
+        portalName: t.motion.portal, particleShape: t.particle.shape,
+        particles: t.particle.colors.map(c => ({ style: { width: 18, height: 18, borderRadius: t.particle.shape === 'comic bursts' ? 2 : '50%', background: c, transform: t.particle.shape === 'sparks' ? 'rotate(45deg) scale(.8)' : 'none', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.2)' } }))
+      };
+    });
+
+    return {
+      stars: STARS, mStars: MSTARS, planets, liveCount: LIVE.length,
+      totalCollected: LIVE.reduce((a, id) => a + THEMES[id].collected, 0),
+      mapRef: el => { this.mapEl = el; }, starRef: el => { this.starEl = el; },
+      hubMouse: e => { const r = e.currentTarget.getBoundingClientRect(); this.mx = ((e.clientX - r.left) / r.width) * 2 - 1; this.my = ((e.clientY - r.top) / r.height) * 2 - 1; },
+      portal: { ...p, content: { ...p.content, padding: '40px 72px', boxSizing: 'border-box' } },
+      arr: this.arrival(tt, 150), arrCards: this.cards(tt, phase === 'arrived', reduce, 6, false),
+      back: () => this.back(),
+      mBig, mItems, mPortal: mp, mArr: this.arrival(mt, 60), mCards: this.cards(mt, mPhase === 'arrived', reduce, 4, true),
+      mPrev: () => this.mGo(mFocus - 1), mNext: () => this.mGo(mFocus + 1), mEnter: () => this.mTravel(), mBack: () => this.mBack(),
+      mDown: e => { this.dx = e.clientX; }, mUp: e => { if (this.dx == null || mPhase !== 'idle') return; const d = e.clientX - this.dx; this.dx = null; if (Math.abs(d) > 40) this.mGo(mFocus + (d < 0 ? 1 : -1)); },
+      sheets
+    };
+  }
+}
+</script>
+</body>
+</html>
