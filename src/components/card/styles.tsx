@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled from "styled-components";
 
 export const Container = styled.div`
   width: 300px;
@@ -26,7 +26,7 @@ export const Container = styled.div`
     transition: 0.25s ease;
     transform: translate(10px, -10px);
   }
-`
+`;
 
 export const Img = styled.img`
   background-color: mediumvioletred;
@@ -41,11 +41,9 @@ export const Img = styled.img`
     margin: 20px 20px 20px 20px;
   }
   
-`
+`;
 
 export const Name = styled.div`
- // width: 300px;
-  //height: 50px;
   font-size: 25px;
   color: beige;
   display: flex;
@@ -60,7 +58,7 @@ export const Name = styled.div`
     font-size: 10px;
   }
   
-`
+`;
 
 export const Button = styled.button`
   width: 100px;
@@ -86,4 +84,4 @@ export const Button = styled.button`
     margin-bottom: 15px;
     font-size: 10px;
   }
-`
+`;

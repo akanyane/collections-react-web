@@ -6,7 +6,7 @@ export const Container = styled.div`
   align-items: center;
   justify-content: center;
   flex-direction: row;
-`
+`;
 
 export const Button = styled.button`
   width: 150px;
@@ -19,8 +19,12 @@ export const Button = styled.button`
   font-size: 25px;
   margin: 30px 30px 30px 30px;
   outline: none;
-  &:hover {
+  &:hover:enabled {
     color: brown;
   }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 
-`
+`;

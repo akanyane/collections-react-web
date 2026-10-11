@@ -31,7 +31,7 @@ To run this project locally, follow these steps:
 
 1. Clone the repository: `git clone https://github.com/your-username/pokemon-rick-morty-api.git`
 2. Navigate to the project directory: `cd pokemon-rick-morty-api`
-3. Install the dependencies: `yarn install`
+3. Enable Corepack (`corepack enable`) and install the dependencies: `yarn install`
 
 ## Usage
 
@@ -41,7 +41,7 @@ After completing the installation steps, you can start the development server by
 yarn dev
 ```
 
-This will launch the project on your local machine. Open your browser and visit `http://localhost:3000` to access the application.
+This will launch the project on your local machine. Open your browser and visit `http://localhost:5173` to access the application.
 
 ## Technologies Used
 
@@ -54,7 +54,9 @@ The main technologies and libraries used in this project are:
 - Pokemon API: An API that provides information about Pokemon characters, abilities, types, and more.
 - Rick and Morty API: An API that offers data about episodes, characters, and locations from the Rick and Morty TV show.
 - React Router: A library for handling routing within a React application.
-- Semantic UI: A user interface framework that provides pre-designed components and styling.
+- Redux Toolkit: State management for the favourites lists.
+- styled-components + Tailwind CSS: Styling.
+- Biome: Linting and formatting (`yarn lint`, `yarn format`).
 - Responsive Design: Media queries and CSS techniques to ensure a consistent experience across different devices.
 
 ## Contributing

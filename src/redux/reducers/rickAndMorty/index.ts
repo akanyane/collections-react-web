@@ -1,16 +1,25 @@
-export const RickAndMortyReducer = (state = [], action) => {
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { RickAndMortyCharacter } from "../../../types";
 
-    switch(action.type){
-        case "ADD_RICK_AND_MORTY_CHARACTER":
+const rickAndMortySlice = createSlice({
+  name: "rickAndMorty",
+  initialState: [] as RickAndMortyCharacter[],
+  reducers: {
+    addRickAndMortyCharacter: (
+      state,
+      action: PayloadAction<RickAndMortyCharacter>,
+    ) => {
+      if (!state.some((c) => c.id === action.payload.id)) {
+        state.push(action.payload);
+      }
+    },
+    removeRickAndMortyCharacter: (
+      state,
+      action: PayloadAction<RickAndMortyCharacter>,
+    ) => state.filter((c) => c.id !== action.payload.id),
+  },
+});
 
-            return [...state, action.rickAndMortyCharacter];
-
-        case "REMOVE_RICK_AND_MORTY_CHARACTER":
-
-            const newState = state.filter(rickAndMortyCharacter => rickAndMortyCharacter.id !== action.rickAndMortyCharacter.id)
-            return [...newState]
-
-        default:
-            return state;
-    }
-}
+export const { addRickAndMortyCharacter, removeRickAndMortyCharacter } =
+  rickAndMortySlice.actions;
+export const RickAndMortyReducer = rickAndMortySlice.reducer;

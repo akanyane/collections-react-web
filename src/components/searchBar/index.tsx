@@ -1,11 +1,14 @@
-import {Container, Input} from "./styles";
+import type { ChangeEvent } from "react";
+import { Container, Input } from "./styles";
 
-
-export const SearchBar = (props) => {
-
-    return (
-        <Container>
-            <Input onChange={props.onChange} placeholder='Search Character' />
-        </Container>
-    )
+interface SearchBarProps {
+  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
 }
+
+export const SearchBar = ({ onChange }: SearchBarProps) => {
+  return (
+    <Container>
+      <Input onChange={onChange} placeholder="Search Character" />
+    </Container>
+  );
+};

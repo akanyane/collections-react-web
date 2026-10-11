@@ -1,70 +1,87 @@
-import axios from 'axios';
-import { useState, useEffect } from "react";
-import {useDispatch} from "react-redux";
-import {addRickAndMortyCharacter} from "../../../redux/actions/rickAndMorty";
-import {Cards, Container} from "./styles";
-import {SearchBar} from "../../../components/searchBar";
-import {Pagination} from "../../../components/pagination";
-import {Card} from "../../../components/card";
-import {Loading} from "../../loading";
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { Card } from "../../../components/card";
+import { Pagination } from "../../../components/pagination";
+import { SearchBar } from "../../../components/searchBar";
+import { addRickAndMortyCharacter } from "../../../redux/actions/rickAndMorty";
+import { useAppDispatch } from "../../../redux/hooks";
+import type { RickAndMortyCharacter } from "../../../types";
+import { Loading } from "../../loading";
+import { Cards, Container } from "./styles";
+
+interface RickAndMortyPage {
+  info: {
+    next: string | null;
+    prev: string | null;
+  };
+  results: RickAndMortyCharacter[];
+}
 
 export const RickAndMortyCharacters = () => {
+  const dispatch = useAppDispatch();
 
-    const dispatch = useDispatch()
+  const [characters, setCharacters] = useState<RickAndMortyCharacter[]>([]);
+  const [currentPage, setCurrentPage] = useState(
+    "https://rickandmortyapi.com/api/character/?page=1",
+  );
+  const [nextPage, setNextPage] = useState<string | null>(null);
+  const [previousPage, setPreviousPage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
 
-    let i = 1;
-    const[character, update] = useState([])
-    const[currentPage, setCurrentPage] = useState(`https://rickandmortyapi.com/api/character/?page=${i}`)
-    const[loading,setLoading] = useState(true)
-    const[search,setSearch] = useState('')
-    const[filteredCharacters, setFilteredCharacters] = useState([])
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    axios
+      .get<RickAndMortyPage>(currentPage, { signal: controller.signal })
+      .then((res) => {
+        setNextPage(res.data.info.next);
+        setPreviousPage(res.data.info.prev);
+        setCharacters(res.data.results);
+        setLoading(false);
+      })
+      .catch((error) => {
+        if (!axios.isCancel(error)) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [currentPage]);
 
-    useEffect(() => {
-        setLoading(true)
-        axios
-            .get(currentPage)
-            .then(res =>  {
-                setLoading(false)
-                update(res.data.results.map((rm => rm )))} )
-    }, [currentPage])
+  const filteredCharacters = characters.filter((character) =>
+    character.name.toLowerCase().includes(search.toLowerCase()),
+  );
 
-    useEffect(() => {
-        setFilteredCharacters(
-            character.filter(character => {
-                return character.name.toLowerCase().includes( search.toLowerCase())
-            })
-        )
-    }, [search, character])
+  const gotoNextPage = () => {
+    if (nextPage) setCurrentPage(nextPage);
+  };
 
-    const gotoNextPage = () => {
-        i++
-        setCurrentPage(`https://rickandmortyapi.com/api/character/?page=${i}`)
+  const gotoPreviousPage = () => {
+    if (previousPage) setCurrentPage(previousPage);
+  };
 
-    }
+  if (loading) return <Loading />;
 
-    const gotoPreviousPage = () => {
-        if(i<=2){
-            i--
-            setCurrentPage(`https://rickandmortyapi.com/api/character/?page=${i}`)
-        }
-    }
+  return (
+    <Container>
+      <SearchBar onChange={(e) => setSearch(e.target.value)} />
 
-    if(loading) return <Loading/>;
+      <Cards>
+        {filteredCharacters.map((character) => (
+          <Card
+            name={character.name}
+            button="Favourite"
+            img={character.image}
+            key={character.id}
+            onClick={() => dispatch(addRickAndMortyCharacter(character))}
+          />
+        ))}
+      </Cards>
 
-
-    return (
-        <Container>
-
-            <SearchBar onChange={e => setSearch(e.target.value)} />
-
-            <Cards>
-                {filteredCharacters.map((character,index) => (
-                    <Card name={character.name} button='Favourite' img={character.image} key={index} onClick={()=> dispatch(addRickAndMortyCharacter(character))} />
-                ))}
-            </Cards>
-
-            <Pagination next={ gotoNextPage } previous={ gotoPreviousPage } />
-
-        </Container>
-    )
-}
+      <Pagination
+        next={gotoNextPage}
+        previous={gotoPreviousPage}
+        hasNext={nextPage !== null}
+        hasPrevious={previousPage !== null}
+      />
+    </Container>
+  );
+};

@@ -1,80 +1,86 @@
-import axios from 'axios';
-import { useState, useEffect } from "react";
-import {useDispatch} from "react-redux";
-import {addCharacter} from "../../../redux/actions/pokemon";
-import {Cards, Container} from "./styles";
-import {SearchBar} from "../../../components/searchBar";
-import {Pagination} from "../../../components/pagination";
-import {Card} from "../../../components/card";
-import {Loading, loading} from '../../loading'
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { Card } from "../../../components/card";
+import { Pagination } from "../../../components/pagination";
+import { SearchBar } from "../../../components/searchBar";
+import { addCharacter } from "../../../redux/actions/pokemon";
+import { useAppDispatch } from "../../../redux/hooks";
+import type { PokemonCharacter } from "../../../types";
+import { capitalize, getPokemonImage } from "../../../utils/pokemon";
+import { Loading } from "../../loading";
+import { Cards, Container } from "./styles";
+
+interface PokemonPage {
+  next: string | null;
+  previous: string | null;
+  results: PokemonCharacter[];
+}
 
 export const PokemonCharacters = () => {
+  const dispatch = useAppDispatch();
 
-    const dispatch = useDispatch()
+  const [characters, setCharacters] = useState<PokemonCharacter[]>([]);
+  const [currentPage, setCurrentPage] = useState(
+    "https://pokeapi.co/api/v2/pokemon?offset=0&limit=20",
+  );
+  const [nextPage, setNextPage] = useState<string | null>(null);
+  const [previousPage, setPreviousPage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
 
-    const[character, update] = useState([])
-    const[currentPage, setCurrentPage] = useState("https://pokeapi.co/api/v2/pokemon?offset=150&limit=20")
-    const[nextPage, setNextPage] = useState()
-    const[previousPage, setPreviousPage] = useState()
-    const[loading,setLoading] = useState(true)
-    const[search,setSearch] = useState('')
-    const[filteredCharacters, setFilteredCharacters] = useState([])
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    axios
+      .get<PokemonPage>(currentPage, { signal: controller.signal })
+      .then((res) => {
+        setNextPage(res.data.next);
+        setPreviousPage(res.data.previous);
+        setCharacters(res.data.results);
+        setLoading(false);
+      })
+      .catch((error) => {
+        if (!axios.isCancel(error)) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [currentPage]);
 
-    useEffect(() => {
-        setLoading(true)
-        axios
-            .get(currentPage)
-            .then(res =>
-            {
-                setLoading(false)
-                setNextPage(res.data.next)
-                setPreviousPage(res.data.previous)
-                update(res.data.results.map((p => p )))
-            } )
-    }, [currentPage])
+  const filteredCharacters = characters.filter((character) =>
+    character.name.toLowerCase().includes(search.toLowerCase()),
+  );
 
-    useEffect(() => {
-        setFilteredCharacters(
-            character.filter(character => {
-                return character.name.toLowerCase().includes( search.toLowerCase())
-            })
-        )
-    }, [search, character])
+  const gotoNextPage = () => {
+    if (nextPage) setCurrentPage(nextPage);
+  };
 
-    const gotoNextPage = () => {
-        setCurrentPage(nextPage)
-    }
+  const gotoPreviousPage = () => {
+    if (previousPage) setCurrentPage(previousPage);
+  };
 
-    const gotoPreviousPage = () =>{
-        setCurrentPage(previousPage)
-    }
+  if (loading) return <Loading />;
 
-    if(loading) return <Loading/>;
+  return (
+    <Container>
+      <SearchBar onChange={(e) => setSearch(e.target.value)} />
 
-    const imageP = (url) => {
-        let id = url.split("/")
-        id = id[id.length-2]
-        return Number(id);
-    }
+      <Cards>
+        {filteredCharacters.map((character) => (
+          <Card
+            name={capitalize(character.name)}
+            img={getPokemonImage(character.url)}
+            button="Favourite"
+            key={character.name}
+            onClick={() => dispatch(addCharacter(character))}
+          />
+        ))}
+      </Cards>
 
-    String.prototype.capitalize = function() {
-        return this.charAt(0).toUpperCase() + this.slice(1);
-    }
-
-    return (
-        <Container>
-            <SearchBar onChange={e => setSearch(e.target.value)} />
-
-            <Cards>
-                {filteredCharacters.map((character, index) => (
-                    <Card name={character.name.capitalize()}
-                          img={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${imageP(character.url)}.png`}
-                          button="Favourite" key={index}
-                          onClick={()=> dispatch(addCharacter(character)) } />
-                ))}
-            </Cards>
-
-            <Pagination next={gotoNextPage} previous={gotoPreviousPage}/>
-        </Container>
-    )
-}
+      <Pagination
+        next={gotoNextPage}
+        previous={gotoPreviousPage}
+        hasNext={nextPage !== null}
+        hasPrevious={previousPage !== null}
+      />
+    </Container>
+  );
+};

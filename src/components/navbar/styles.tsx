@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled from "styled-components";
 
 export const Container = styled.div`
   height: 15vh;
@@ -6,21 +6,21 @@ export const Container = styled.div`
   display: flex;
   flex-direction: row;
   
-`
+`;
 
 export const Pokemon = styled.div`
   height: 15vh;
   width: 50vw;
   display: flex;
   flex-direction: column;
-`
+`;
 
 export const RickAndMorty = styled.div`
   height: 15vh;
   width: 50vw;
   display: flex;
   flex-direction: column;
-`
+`;
 
 export const Title1 = styled.div`
   height: 10vh;
@@ -46,7 +46,7 @@ export const Title1 = styled.div`
   
   
   
-`
+`;
 
 export const Title2 = styled.div`
   height: 10vh;
@@ -69,14 +69,14 @@ export const Title2 = styled.div`
   @media only screen and (max-width: 1024px) {
     font-size: 25px;
   }
-`
+`;
 
 export const PageLinks = styled.div`
   width: 50vw;
   height: 5vh;
   display: flex;
   flex-direction: row;
-`
+`;
 
 export const PageLink = styled.div`
   width: 25vw;
@@ -102,5 +102,4 @@ export const PageLink = styled.div`
     background-color: white;
     box-shadow: inset 0px 19px 41px -4px rgba(0,0,0,0.58);
   }
-`
-
+`;

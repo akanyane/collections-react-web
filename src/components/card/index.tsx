@@ -1,26 +1,20 @@
-import {Button, Container, Img, Name} from "./styles";
+import { Button, Container, Img, Name } from "./styles";
 
-export const Card = (props) => {
-    return (
-        <Container>
-            <Img src={props.img}/>
-            <Name>
-                {props.name}
-            </Name>
-            <Button onClick={props.onClick}>
-                {props.button}
-            </Button>
-        </Container>
-    )
+interface CardProps {
+  name: string;
+  img: string;
+  button: string;
+  onClick: () => void;
 }
 
-// export const Card = (props) => {
-//     return (
-//       <div className="max-w-xs rounded overflow-hidden shadow-lg">
-//         <img className="w-full" src={props.img} alt={name} />
-//         <div className="px-6 py-4">
-//           <div className="font-bold text-xl mb-2 text-white">{props.name}</div>
-//         </div>
-//       </div>
-//     );
-//   };
+export const Card = ({ name, img, button, onClick }: CardProps) => {
+  return (
+    <Container>
+      <Img src={img} alt={name} />
+      <Name>{name}</Name>
+      <Button type="button" onClick={onClick}>
+        {button}
+      </Button>
+    </Container>
+  );
+};

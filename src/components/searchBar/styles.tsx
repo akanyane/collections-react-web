@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled from "styled-components";
 
 export const Container = styled.div`
   width: 100vw;
@@ -7,7 +7,7 @@ export const Container = styled.div`
   align-items: center;
   justify-content: center;
   
-`
+`;
 
 export const Input = styled.input`
   width: 200px;
@@ -23,4 +23,4 @@ export const Input = styled.input`
     height: 20px;
     font-size: 10px;
   }
-`
+`;

@@ -1,17 +1,26 @@
-import {Button, Container} from "./styles";
+import { Button, Container } from "./styles";
 
-
-export const Pagination = (props) => {
-
-
-    return (
-        <Container>
-            <Button onClick={props.previous} >
-                Previous
-            </Button>
-            <Button onClick={props.next} >
-                Next
-            </Button>
-        </Container>
-    )
+interface PaginationProps {
+  next: () => void;
+  previous: () => void;
+  hasNext: boolean;
+  hasPrevious: boolean;
 }
+
+export const Pagination = ({
+  next,
+  previous,
+  hasNext,
+  hasPrevious,
+}: PaginationProps) => {
+  return (
+    <Container>
+      <Button type="button" onClick={previous} disabled={!hasPrevious}>
+        Previous
+      </Button>
+      <Button type="button" onClick={next} disabled={!hasNext}>
+        Next
+      </Button>
+    </Container>
+  );
+};

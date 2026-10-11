@@ -1,20 +1,18 @@
-import React from 'react';
-import ReactDOM from 'react-dom';
-import './index.css';
-import App from './App';
-import {Provider} from "react-redux";
-import { BrowserRouter } from "react-router-dom";
-import {Store} from './redux/reducers/combine'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { Provider } from "react-redux";
+import { BrowserRouter } from "react-router";
+import "./index.css";
+import App from "./App";
+import { Store } from "./redux/reducers/combine";
 
-
-ReactDOM.render(
-    <Provider store={Store} >
-        <React.StrictMode>
-            <BrowserRouter>
-                {/* <App /> */}
-                <h1>Updating</h1> 
-            </BrowserRouter>
-        </React.StrictMode>
-    </Provider>,
-  document.getElementById('root')
+// biome-ignore lint/style/noNonNullAssertion: #root is defined in index.html
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <Provider store={Store}>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </Provider>
+  </StrictMode>,
 );

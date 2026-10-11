@@ -1,12 +1,13 @@
-import {createStore,combineReducers} from 'redux';
-import {PokemonReducer} from '../pokemon';
-import {RickAndMortyReducer} from "../rickAndMorty";
+import { configureStore } from "@reduxjs/toolkit";
+import { PokemonReducer } from "../pokemon";
+import { RickAndMortyReducer } from "../rickAndMorty";
 
-const reducers = combineReducers(
-    {
-        RickAndMortyReducer,
-        PokemonReducer
-    }
-)
+export const Store = configureStore({
+  reducer: {
+    RickAndMortyReducer,
+    PokemonReducer,
+  },
+});
 
-export const Store = createStore(reducers)
+export type RootState = ReturnType<typeof Store.getState>;
+export type AppDispatch = typeof Store.dispatch;

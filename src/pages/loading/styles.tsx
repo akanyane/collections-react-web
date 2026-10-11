@@ -8,7 +8,7 @@ export const Container = styled.div`
   align-items: center;
   
     
-`
+`;
 
 export const Message = styled.div`
   width: 100vw;
@@ -24,4 +24,4 @@ export const Message = styled.div`
   @media only screen and (max-width: 540px) {
     font-size: 30px;
   }
-`
+`;

@@ -1,16 +1,19 @@
-export const PokemonReducer = (state = [], action) => {
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { PokemonCharacter } from "../../../types";
 
-    switch(action.type){
-        case "ADD_CHARACTER":
+const pokemonSlice = createSlice({
+  name: "pokemon",
+  initialState: [] as PokemonCharacter[],
+  reducers: {
+    addCharacter: (state, action: PayloadAction<PokemonCharacter>) => {
+      if (!state.some((c) => c.name === action.payload.name)) {
+        state.push(action.payload);
+      }
+    },
+    removeCharacter: (state, action: PayloadAction<PokemonCharacter>) =>
+      state.filter((c) => c.name !== action.payload.name),
+  },
+});
 
-            return [...state, action.character];
-
-        case "REMOVE_CHARACTER":
-
-            const newState = state.filter(character => character.name !== action.character.name)
-            return [...newState]
-
-        default:
-            return state;
-    }
-}
+export const { addCharacter, removeCharacter } = pokemonSlice.actions;
+export const PokemonReducer = pokemonSlice.reducer;
