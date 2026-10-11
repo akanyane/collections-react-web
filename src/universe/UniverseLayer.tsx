@@ -139,12 +139,12 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
       {viaPortal && (
         <motion.div
           aria-hidden="true"
-          initial={{ scale: 0, opacity: 0 }}
+          initial={{ transform: "scale(0)", opacity: 0 }}
           animate={{
-            scale: [0, 1.4, 34],
+            transform: ["scale(0)", "scale(1.4)", "scale(34)"],
             opacity: [0, 1, 1, 0],
             transition: {
-              scale: {
+              transform: {
                 duration: 1.28,
                 times: [0, 0.297, 1],
                 ease: [
@@ -167,12 +167,14 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
             boxShadow: `0 0 40px ${theme.planet.ring}, inset 0 0 24px ${theme.planet.ring}`,
             zIndex: 90,
             pointerEvents: "none",
+            willChange: "transform, opacity",
           }}
         />
       )}
 
+      {/* The portal layer itself doesn't scroll, so its backdrop is painted
+          once; the content scrolls inside it. */}
       <motion.div
-        ref={scroller}
         data-universe={theme.id}
         {...overlay}
         style={
@@ -180,171 +182,179 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
             position: "fixed",
             inset: 0,
             zIndex: 100,
-            overflowY: "auto",
             background: theme.backdrop,
-            backgroundAttachment: "fixed",
             color: theme.color.ink,
+            willChange: reduce ? "opacity" : "clip-path",
             "--u-ink-muted": theme.color.inkMuted,
           } as CSSProperties
         }
       >
-        <motion.main
-          initial={{ opacity: 0, y: 16 }}
-          animate={{
-            opacity: 1,
-            y: 0,
-            transition: {
-              opacity: { duration: 0.4, delay: arrival },
-              y: { duration: 0.6, ease: [0.2, 0.8, 0.2, 1], delay: arrival },
-            },
-          }}
-          style={{
-            padding: compact ? "58px 20px 40px" : "40px 72px 72px",
-            display: "flex",
-            flexDirection: "column",
-            gap: compact ? 12 : 0,
-            maxWidth: 1600,
-            margin: "0 auto",
-          }}
+        <div
+          ref={scroller}
+          style={{ position: "absolute", inset: 0, overflowY: "auto" }}
         >
-          <div
+          <motion.main
+            initial={{ opacity: 0, transform: "translateY(16px)" }}
+            animate={{
+              opacity: 1,
+              transform: "translateY(0px)",
+              transition: {
+                opacity: { duration: 0.4, delay: arrival },
+                transform: {
+                  duration: 0.6,
+                  ease: [0.2, 0.8, 0.2, 1],
+                  delay: arrival,
+                },
+              },
+            }}
             style={{
+              padding: compact ? "58px 20px 40px" : "40px 72px 72px",
               display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
+              flexDirection: "column",
+              gap: compact ? 12 : 0,
+              maxWidth: 1600,
+              margin: "0 auto",
             }}
           >
-            <Link
-              to="/"
-              aria-label="Back to the hub"
-              style={
-                compact
-                  ? { ...pill, width: 44, padding: 0, fontSize: 18 }
-                  : pill
-              }
-            >
-              ← {!compact && "Back to the hub"}
-            </Link>
             <div
               style={{
                 display: "flex",
-                gap: 12,
+                justifyContent: "space-between",
                 alignItems: "center",
-                fontFamily: MONO,
-                fontSize: 12,
-                letterSpacing: ".14em",
-                textTransform: "uppercase",
               }}
             >
-              <Emblem theme={theme} />
-              {!compact && <span>{theme.api}</span>}
-            </div>
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 14,
-              marginTop: compact ? 0 : 56,
-            }}
-          >
-            <h2
-              style={titleStyle(
-                theme,
-                compact ? 60 : "clamp(72px, 10vw, 150px)",
-              )}
-            >
-              {theme.name}
-            </h2>
-            <div style={muted}>
-              {favourites.length} of{" "}
-              {total === undefined ? "—" : formatCount(total)} collected ·{" "}
-              {theme.tagline}
-            </div>
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: 12,
-              alignItems: "center",
-              justifyContent: "space-between",
-              marginTop: compact ? 8 : 40,
-              marginBottom: compact ? 4 : 32,
-            }}
-          >
-            <nav
-              aria-label="Universe sections"
-              style={{ display: "flex", gap: 8 }}
-            >
               <Link
-                to={base}
-                aria-current={showCollection ? undefined : "page"}
-                style={tab(!showCollection)}
+                to="/"
+                aria-label="Back to the hub"
+                style={
+                  compact
+                    ? { ...pill, width: 44, padding: 0, fontSize: 18 }
+                    : pill
+                }
               >
-                Characters
+                ← {!compact && "Back to the hub"}
               </Link>
-              <Link
-                to={`${base}/collection`}
-                aria-current={showCollection ? "page" : undefined}
-                style={tab(showCollection)}
-              >
-                Collection · {favourites.length}
-              </Link>
-            </nav>
-            {!showCollection && (
-              <input
-                type="search"
-                aria-label={`Search ${theme.name} characters`}
-                placeholder="Search characters"
-                className="u-input"
-                value={query}
-                onChange={(e) => setSearch({ q: e.target.value })}
+              <div
                 style={{
-                  ...pill,
-                  cursor: "text",
-                  width: compact ? "100%" : 300,
-                  borderColor: theme.color.inkMuted,
-                  outline: "none",
+                  display: "flex",
+                  gap: 12,
+                  alignItems: "center",
+                  fontFamily: MONO,
+                  fontSize: 12,
+                  letterSpacing: ".14em",
+                  textTransform: "uppercase",
                 }}
-              />
-            )}
-          </div>
+              >
+                <Emblem theme={theme} />
+                {!compact && <span>{theme.api}</span>}
+              </div>
+            </div>
 
-          {showCollection ? (
-            favourites.length ? (
-              <CharacterGrid
-                key="collection"
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 14,
+                marginTop: compact ? 0 : 56,
+              }}
+            >
+              <h2
+                style={titleStyle(
+                  theme,
+                  compact ? 60 : "clamp(72px, 10vw, 150px)",
+                )}
+              >
+                {theme.name}
+              </h2>
+              <div style={muted}>
+                {favourites.length} of{" "}
+                {total === undefined ? "—" : formatCount(total)} collected ·{" "}
+                {theme.tagline}
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 12,
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginTop: compact ? 8 : 40,
+                marginBottom: compact ? 4 : 32,
+              }}
+            >
+              <nav
+                aria-label="Universe sections"
+                style={{ display: "flex", gap: 8 }}
+              >
+                <Link
+                  to={base}
+                  aria-current={showCollection ? undefined : "page"}
+                  style={tab(!showCollection)}
+                >
+                  Characters
+                </Link>
+                <Link
+                  to={`${base}/collection`}
+                  aria-current={showCollection ? "page" : undefined}
+                  style={tab(showCollection)}
+                >
+                  Collection · {favourites.length}
+                </Link>
+              </nav>
+              {!showCollection && (
+                <input
+                  type="search"
+                  aria-label={`Search ${theme.name} characters`}
+                  placeholder="Search characters"
+                  className="u-input"
+                  value={query}
+                  onChange={(e) => setSearch({ q: e.target.value })}
+                  style={{
+                    ...pill,
+                    cursor: "text",
+                    width: compact ? "100%" : 300,
+                    borderColor: theme.color.inkMuted,
+                    outline: "none",
+                  }}
+                />
+              )}
+            </div>
+
+            {showCollection ? (
+              favourites.length ? (
+                <CharacterGrid
+                  key="collection"
+                  universe={universe}
+                  characters={favourites}
+                  enterAt={enterAt}
+                  reduce={reduce}
+                  compact={compact}
+                />
+              ) : (
+                <Message theme={universe.theme}>
+                  Nothing collected here yet. Tap the heart on a character to
+                  add it to your collection.
+                  <Link to={base} style={{ ...pill, marginTop: 16 }}>
+                    Browse characters
+                  </Link>
+                </Message>
+              )
+            ) : (
+              <Characters
                 universe={universe}
-                characters={favourites}
+                page={page}
+                query={query}
                 enterAt={enterAt}
                 reduce={reduce}
                 compact={compact}
+                pill={pill}
+                onPage={(p) => setSearch({ page: p })}
               />
-            ) : (
-              <Message theme={universe.theme}>
-                Nothing collected here yet. Tap the heart on a character to add
-                it to your collection.
-                <Link to={base} style={{ ...pill, marginTop: 16 }}>
-                  Browse characters
-                </Link>
-              </Message>
-            )
-          ) : (
-            <Characters
-              universe={universe}
-              page={page}
-              query={query}
-              enterAt={enterAt}
-              reduce={reduce}
-              compact={compact}
-              pill={pill}
-              onPage={(p) => setSearch({ page: p })}
-            />
-          )}
-        </motion.main>
+            )}
+          </motion.main>
+        </div>
       </motion.div>
     </>
   );

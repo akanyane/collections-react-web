@@ -84,26 +84,32 @@ export const Hub = ({ traveled }: HubProps) => {
     navigate(`/u/${universeId}`);
   };
 
-  // Dive into the planet (and zoom back out on return).
+  // Once the universe fully covers the screen, stop drawing the hub (a
+  // blurred, scaled full-screen layer) underneath it.
+  const [covered, setCovered] = useState(traveled);
+  if (covered && !traveled) setCovered(false);
+
+  // Dive into the planet (and zoom back out on return). `transform` as a
+  // string runs on the compositor; Motion's `scale` shorthand would not.
   const dive: TargetAndTransition = reduce
     ? { opacity: traveled ? 0.3 : 1, transition: { duration: 0.25 } }
     : traveled
       ? {
-          scale: 2.6,
+          transform: "scale(2.6)",
           filter: "blur(8px)",
           opacity: 0.15,
           transition: {
-            scale: { duration: 1, ease: [0.6, 0, 0.35, 1] },
+            transform: { duration: 1, ease: [0.6, 0, 0.35, 1] },
             filter: { duration: 0.9, ease: "easeIn" },
             opacity: { duration: 0.9, ease: "easeIn" },
           },
         }
       : {
-          scale: 1,
+          transform: "scale(1)",
           filter: "blur(0px)",
           opacity: 1,
           transition: {
-            scale: { duration: 0.7, ease: [0.2, 0.8, 0.2, 1] },
+            transform: { duration: 0.7, ease: [0.2, 0.8, 0.2, 1] },
             filter: { duration: 0.6, ease: "easeOut" },
             opacity: { duration: 0.6, ease: "easeOut" },
           },
@@ -126,6 +132,7 @@ export const Hub = ({ traveled }: HubProps) => {
         position: "fixed",
         inset: 0,
         overflow: "hidden",
+        visibility: covered ? "hidden" : "visible",
         background: mobile ? HUB.nebulaMobile : HUB.nebula,
         color: HUB.ink,
       }}
@@ -133,13 +140,20 @@ export const Hub = ({ traveled }: HubProps) => {
       <motion.div
         initial={false}
         animate={dive}
+        onAnimationComplete={() => {
+          if (traveled) setCovered(true);
+        }}
         style={{
           position: "absolute",
           inset: 0,
           transformOrigin: `${origin.x}px ${origin.y}px`,
+          willChange: "transform, filter, opacity",
         }}
       >
-        <div ref={starsRef} style={{ position: "absolute", inset: -30 }}>
+        <div
+          ref={starsRef}
+          style={{ position: "absolute", inset: -30, willChange: "transform" }}
+        >
           {stars.map((style, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: stars are static and deterministic
             <div key={i} style={style} />
