@@ -1,72 +1,64 @@
-# Pokemon and Rick and Morty API Integration
+# Collections
 
-This project is a demonstration of integrating the Pokemon API and the Rick and Morty API to fetch and display data from both sources. It showcases how to retrieve information about Pokemon characters and episodes from the two APIs and present them in a user-friendly manner.
+A multiverse of characters to explore and collect. Each fictional universe is a planet orbiting the hub. Pick one and you travel into it through a portal, and the interface takes on that world's palette, type, card frame and motion.
 
-## Table of Contents
+**Live:** https://collections-seven-alpha.vercel.app
 
-- [Pokemon and Rick and Morty API Integration](#pokemon-and-rick-and-morty-api-integration)
-  - [Table of Contents](#table-of-contents)
-  - [Features](#features)
-  - [Demo](#demo)
-  - [Installation](#installation)
-  - [Usage](#usage)
-  - [Technologies Used](#technologies-used)
-  - [Contributing](#contributing)
-  - [License](#license)
+Universes today:
+
+- **Pokémon** ([PokéAPI](https://pokeapi.co)): pixel sprites on trading-card frames with a holographic foil
+- **Rick and Morty** ([Rick and Morty API](https://rickandmortyapi.com)): portraits in neon portal-green frames
+
+Coming soon: Star Wars, Studio Ghibli, Harry Potter, Digimon.
 
 ## Features
 
-- Pokemon Characters: Retrieve and display details about various Pokemon characters, such as their names, types, abilities, and evolutions.
-- Rick and Morty Episodes: Fetch and present information about episodes from the popular animated TV show Rick and Morty, including episode numbers, titles, air dates, and summaries.
-- Search Functionality: Search for specific Pokemon characters or Rick and Morty episodes by their names or other relevant criteria.
-- Responsive Design: The application is designed to provide an optimal user experience across different devices and screen sizes.
+- **Multiverse hub**: universes orbit the core, and a progress ring shows how much of each one you've collected
+- **Portal transitions**: the hub dives into the planet, and the universe opens with a clip-path from it
+- **Themed universes**: each one has its own colors, display font, card style and card entry animation
+- **Search and pagination**, with the state kept in the URL (`/u/pokemon?q=pika&page=2`)
+- **Collection**: favourite characters are saved in the browser and counted on the hub
+- **Responsive**: a separate swipeable hub for mobile
+- **Accessible**: keyboard travel, focus states and `prefers-reduced-motion` support
 
-## Demo
+## Getting started
 
-You can access a live demo of the Pokemon and Rick and Morty API integration project at [Demo Link](https://your-demo-link.com).
-
-## Installation
-
-To run this project locally, follow these steps:
-
-1. Clone the repository: `git clone https://github.com/your-username/pokemon-rick-morty-api.git`
-2. Navigate to the project directory: `cd pokemon-rick-morty-api`
-3. Install the dependencies with [Bun](https://bun.sh): `bun install`
-
-## Usage
-
-After completing the installation steps, you can start the development server by running the following command:
+Install [Bun](https://bun.sh), then:
 
 ```bash
-bun dev
+bun install
+bun dev        # http://localhost:5173
 ```
 
-This will launch the project on your local machine. Open your browser and visit `http://localhost:5173` to access the application.
+| Command | What it does |
+|---|---|
+| `bun dev` | Start the dev server |
+| `bun run build` | Type-check and build for production |
+| `bun lint` | Check formatting and lint rules (Biome) |
+| `bun format` | Fix formatting and lint issues (Biome) |
 
-## Technologies Used
+## Adding a universe
 
-The main technologies and libraries used in this project are:
+Every universe is pluggable. The hub, routes and navigation all read from `src/universes/registry.ts`.
 
-- React: A JavaScript library for building user interfaces.
-- Vite: A fast build tool that focuses on quick development and modern JavaScript frameworks.
-- TypeScript: A typed superset of JavaScript that compiles to plain JavaScript.
-- Axios: A library for making HTTP requests from the browser or Node.js.
-- Pokemon API: An API that provides information about Pokemon characters, abilities, types, and more.
-- Rick and Morty API: An API that offers data about episodes, characters, and locations from the Rick and Morty TV show.
-- React Router: A library for handling routing within a React application.
-- Redux Toolkit: State management for the favourites lists.
-- styled-components + Tailwind CSS: Styling.
-- Biome: Linting and formatting (`bun lint`, `bun format`).
-- Responsive Design: Media queries and CSS techniques to ensure a consistent experience across different devices.
+```
+src/universes/
+  types.ts          // UniverseTheme + UniverseAdapter contracts
+  registry.ts       // live universes + "coming soon" signals
+  pokemon/   theme.ts  adapter.ts
+  rickmorty/ theme.ts  adapter.ts
+```
 
-## Contributing
+1. **`theme.ts`**: implement `UniverseTheme`. It covers colors (ink/bg and onPrimary/primary must pass WCAG AA), display type, backdrop, the planet (sphere, glow, ring, orbit), emblem, card styles and the signature entry motion.
+2. **`adapter.ts`**: implement `UniverseAdapter`. `list({ page, query })` normalises the API into `{ id, name, image, meta }`, and `count()` returns the universe's total.
+3. **Register it** in `UNIVERSES` and remove it from `SIGNALS`.
 
-Contributions to this project are welcome. If you have any suggestions or find any issues, feel free to open an issue or submit a pull request.
+The design reference for the hub and theme system is in [`design_handoff_collections_hub/`](design_handoff_collections_hub/README.md).
+
+## Stack
+
+React 19 · TypeScript · Vite · Motion · Tailwind CSS 4 · Redux Toolkit · React Router · Biome · Bun · Vercel
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
-
----
-
-Feel free to customize this README according to your specific project requirements. Happy coding!
+[MIT](LICENSE)

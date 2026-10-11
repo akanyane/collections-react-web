@@ -1,33 +1,40 @@
-import { Navigate, Route, Routes } from "react-router";
-import { Navbar } from "./components/navbar";
-import { GlobalStyle } from "./globalStyles";
-import { PokemonCharacters } from "./pages/pokemon/characters";
-import { PokemonFavourites } from "./pages/pokemon/favourites";
-import { RickAndMortyCharacters } from "./pages/rickAndMorty/characters";
-import { RickAndMortyFavourites } from "./pages/rickAndMorty/favourites";
+import { AnimatePresence } from "motion/react";
+import { matchPath, Navigate, useLocation } from "react-router";
+import { Hub } from "./hub/Hub";
+import { UniverseLayer } from "./universe/UniverseLayer";
+import { getUniverse } from "./universes/registry";
+
+// Links from before the multiverse redesign.
+const LEGACY_ROUTES: Record<string, string> = {
+  "/pokemon-characters": "/u/pokemon",
+  "/favorite-pokemon-characters": "/u/pokemon/collection",
+  "/rick-and-morty-characters": "/u/rickmorty",
+  "/favorite-rick-and-morty-characters": "/u/rickmorty/collection",
+};
 
 function App() {
+  const location = useLocation();
+
+  const legacy = LEGACY_ROUTES[location.pathname];
+  if (legacy) return <Navigate to={legacy} replace />;
+
+  const match = matchPath("/u/:universeId/*", location.pathname);
+  const universe = getUniverse(match?.params.universeId);
+  if (match && !universe) return <Navigate to="/" replace />;
+
   return (
     <>
-      <GlobalStyle />
-      <Navbar />
-
-      <Routes>
-        <Route index element={<Navigate to="/pokemon-characters" replace />} />
-        <Route path="/pokemon-characters" element={<PokemonCharacters />} />
-        <Route
-          path="/favorite-pokemon-characters"
-          element={<PokemonFavourites />}
-        />
-        <Route
-          path="/rick-and-morty-characters"
-          element={<RickAndMortyCharacters />}
-        />
-        <Route
-          path="/favorite-rick-and-morty-characters"
-          element={<RickAndMortyFavourites />}
-        />
-      </Routes>
+      {/* The hub stays mounted underneath so the portal can dive out of it and back. */}
+      <Hub traveled={Boolean(universe)} />
+      <AnimatePresence initial={false}>
+        {universe && (
+          <UniverseLayer
+            key={universe.theme.id}
+            universe={universe}
+            location={location}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }

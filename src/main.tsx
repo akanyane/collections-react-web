@@ -4,12 +4,12 @@ import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router";
 import "./index.css";
 import App from "./App";
-import { Store } from "./redux/reducers/combine";
+import { store } from "./redux/store";
 
 // biome-ignore lint/style/noNonNullAssertion: #root is defined in index.html
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <Provider store={Store}>
+    <Provider store={store}>
       <BrowserRouter>
         <App />
       </BrowserRouter>
