@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.1.1](https://github.com/akanyane/collections-react-web/compare/collections-v0.1.0...collections-v0.1.1) (2026-10-11)
+## [0.1.1](https://github.com/akanyane/collections-react-web/commits/v0.1.1) (2026-10-11)
 
 
 ### Bug Fixes
