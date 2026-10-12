@@ -30,7 +30,7 @@ export const rickMortyTheme: UniverseTheme = {
       "repeating-conic-gradient(from 10deg at 62% 58%, rgba(4,16,13,0) 0 16deg, rgba(4,16,13,.22) 16deg 26deg), radial-gradient(circle at 30% 30%, #F0FFC4 0%, #97CE4C 26%, #1F8A64 60%, #063326 86%, #021510 100%)",
     glow: "rgba(151,206,76,.45)",
     ring: "#97CE4C",
-    orbit: { rx: 470, ry: 150, rev: 1 / 110, phase: 2.5 },
+    orbit: { rx: 470, ry: 150, phase: 0.5 + Math.PI / 2 },
   },
   emblem: {
     box: {
@@ -70,7 +70,7 @@ export const rickMortyTheme: UniverseTheme = {
       background: "#0C1F19",
     },
     img: { width: "100%", height: "100%", objectFit: "cover" },
-    placeholder: {},
+    empty: { kind: "initials", box: {} },
     name: { fontFamily: SANS, fontWeight: 800, fontSize: 16, lineHeight: 1.1 },
     meta: { fontFamily: MONO, fontSize: 11, color: "#9DBF8A" },
     hover: {
@@ -86,7 +86,7 @@ export const rickMortyTheme: UniverseTheme = {
     stagger: 55,
     order: [2, 0, 4, 1, 5, 3],
     hidden: () => "scale(.15) rotate(-30deg)",
-    blur: true,
+    filterFrom: "blur(10px)",
     portal: "circle",
   },
   particle: {

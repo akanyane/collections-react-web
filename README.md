@@ -8,8 +8,10 @@ Universes today:
 
 - **Pokémon** ([PokéAPI](https://pokeapi.co)): pixel sprites on trading-card frames with a holographic foil
 - **Rick and Morty** ([Rick and Morty API](https://rickandmortyapi.com)): portraits in neon portal-green frames
+- **Star Wars** ([akabab/starwars-api](https://github.com/akabab/starwars-api)): holorecords in a targeting-HUD frame
+- **One Piece** ([onepieceapi.com](https://onepieceapi.com)): wanted posters with bounties in Berries
 
-Coming soon: Star Wars, Studio Ghibli, Harry Potter, Digimon.
+Coming soon: Studio Ghibli, Harry Potter, Digimon.
 
 ## Features
 
@@ -45,15 +47,20 @@ Every universe is pluggable. The hub, routes and navigation all read from `src/u
 src/universes/
   types.ts          // UniverseTheme + UniverseAdapter contracts
   registry.ts       // live universes + "coming soon" signals
+  paginate.ts       // in-memory search + pagination for sources without them
   pokemon/   theme.ts  adapter.ts
   rickmorty/ theme.ts  adapter.ts
+  starwars/  theme.ts  adapter.ts
+  onepiece/  theme.ts  adapter.ts
 ```
 
 1. **`theme.ts`**: implement `UniverseTheme`. It covers colors (ink/bg and onPrimary/primary must pass WCAG AA), display type, backdrop, the planet (sphere, glow, ring, orbit), emblem, card styles and the signature entry motion.
 2. **`adapter.ts`**: implement `UniverseAdapter`. `list({ page, query })` normalises the API into `{ id, name, image, meta }`, and `count()` returns the universe's total.
-3. **Register it** in `UNIVERSES` and remove it from `SIGNALS`.
+3. **Register it** in `UNIVERSES` and remove it from `SIGNALS`. Give it an orbit that doesn't collide with the others (worlds share one period, so space their phases evenly).
 
-The design reference for the hub and theme system is in [`design_handoff_collections_hub/`](design_handoff_collections_hub/README.md).
+If the API doesn't send CORS headers, proxy it through our own origin like One Piece does. Add a rewrite in `vercel.json` and an entry in the Vite `proxy` in `vite.config.ts`.
+
+Design references: round 1 (hub + theme system) in [`design_handoff_collections_hub/`](design_handoff_collections_hub/README.md), round 2 (Star Wars + One Piece) in [`design_handoff_collections_round2/`](design_handoff_collections_round2/README.md).
 
 ## Stack
 

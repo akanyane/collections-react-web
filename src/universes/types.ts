@@ -6,6 +6,10 @@ export interface Character {
   name: string;
   image: string | null;
   meta: string[];
+  /** Secondary line under the meta, e.g. the Japanese name. */
+  extra?: string;
+  /** Life status as reported by the API (drives `card.stamp`). */
+  status?: string;
 }
 
 export interface CharacterPage {
@@ -26,6 +30,11 @@ export interface UniverseAdapter {
   list(params: ListParams): Promise<CharacterPage>;
   /** Total characters in the universe, shown on the hub's progress ring. */
   count(): Promise<number>;
+}
+
+interface TextSlot<Args extends unknown[]> {
+  text: (...args: Args) => string | null;
+  style: CSSProperties;
 }
 
 export interface UniverseTheme {
@@ -50,7 +59,13 @@ export interface UniverseTheme {
     transform: "none" | "uppercase";
     tracking: string;
     weight: number;
+    /** Second script font, e.g. for Japanese names. */
+    alt?: string;
+    /** Title size multiplier for very wide or narrow faces. */
+    scale?: number;
   };
+  /** Extra treatment for the universe title. */
+  titleFx?: CSSProperties;
   /** Layered CSS background. Also what floods the screen when the portal opens. */
   backdrop: string;
   planet: {
@@ -58,32 +73,56 @@ export interface UniverseTheme {
     sphere: string;
     glow: string;
     ring: string;
-    /** `rev` is revolutions per orbit tick, `phase` the starting angle in radians. */
-    orbit: { rx: number; ry: number; rev: number; phase: number };
+    /** Orbit ellipse and starting angle (radians). All worlds share one period. */
+    orbit: { rx: number; ry: number; phase: number };
   };
   emblem: { box: CSSProperties; inner: CSSProperties; text: string };
   card: {
     box: CSSProperties;
+    /** Line above the image well. */
+    kicker?: TextSlot<[character: Character, index: number]>;
     well: CSSProperties;
     img: CSSProperties;
-    placeholder: CSSProperties;
+    /** Layer baked over the image (e.g. scanlines). */
+    imgOverlay?: string;
+    /** Overlay on the well, e.g. a DECEASED stamp. */
+    stamp?: TextSlot<[character: Character]>;
     name: CSSProperties;
     meta: CSSProperties;
-    /** Hover layer (holo / glare / halftone). Reads --mx, --my and --h. */
+    extra?: CSSProperties;
+    /** Themed state for characters without an image (or whose image fails). */
+    empty: {
+      kind: "initials" | "reticle" | "kana";
+      box: CSSProperties;
+      text?: CSSProperties;
+      caption?: { text: string; style: CSSProperties };
+    };
+    /** Hover layer (holo / glare / scanline / lantern). Reads --mx, --my and --h. */
     hover: CSSProperties;
+    /** Hover layer under reduced motion, when the normal one animates. */
+    hoverReduced?: CSSProperties;
   };
   motion: {
     /** Signature card entry. */
     duration: number;
     easing: string;
     stagger: number;
-    /** Entry order for each group of six cards. */
-    order: number[];
+    /** Entry order: a pattern repeated per group, or a function of (index, count). */
+    order: number[] | ((index: number, count: number) => number);
     hidden: (index: number) => string;
-    blur: boolean;
-    portal: "circle" | "diagonal";
+    /** Resting transform after the entry (default: none). */
+    rest?: (index: number) => string;
+    /** Filter at the start of the entry. */
+    filterFrom?: string;
+    transformOrigin?: string;
+    portal: "circle" | "diagonal" | "slit" | "tide";
+    portalDuration?: number;
+    portalEasing?: string;
   };
-  particle: { shape: "spark" | "drop" | "burst"; colors: string[] };
+  particle: {
+    shape: "spark" | "drop" | "burst" | "streak" | "coin";
+    colors: string[];
+  };
 }
 
 export interface Universe {
@@ -91,4 +130,6 @@ export interface Universe {
   adapter: UniverseAdapter;
   /** Prefix for image alt text, e.g. "Pixel sprite of ". */
   altPrefix: string;
+  /** Detects images the source serves as a stand-in for "no image". */
+  isPlaceholderImage?: (img: HTMLImageElement) => boolean;
 }

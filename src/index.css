@@ -49,3 +49,24 @@ body {
     opacity: 0.45;
   }
 }
+
+/* Star Wars card hover: scanlines sweeping down. */
+@keyframes sw-scan {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(50%);
+  }
+}
+
+/* Themed empty state replacing an image that failed to load. */
+.fade-in {
+  animation: fade-in 200ms ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

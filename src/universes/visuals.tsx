@@ -1,6 +1,18 @@
 import type { CSSProperties } from "react";
 import type { UniverseTheme } from "./types";
 
+/** WCAG relative luminance of a #RRGGBB colour. */
+const luminance = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+/** Whether a background colour is light (dark text goes on top). */
+export const isLight = (hex: string) => luminance(hex) > 0.4;
+
 export const sphereStyle = (
   theme: UniverseTheme,
   size: number,
@@ -12,14 +24,18 @@ export const sphereStyle = (
   boxShadow: `inset ${-size * 0.16}px ${-size * 0.2}px ${size * 0.35}px rgba(0,0,0,.65), 0 0 ${size * 0.8}px ${theme.planet.glow}`,
 });
 
+/** The universe's display title, sized by its type scale (wide faces run smaller). */
 export const titleStyle = (
   theme: UniverseTheme,
-  fontSize: CSSProperties["fontSize"],
+  size: number | string,
 ): CSSProperties => ({
   margin: 0,
   fontFamily: theme.type.display,
-  fontSize,
-  lineHeight: 0.9,
+  fontSize:
+    typeof size === "number"
+      ? Math.round(size * (theme.type.scale ?? 1))
+      : `calc(${size} * ${theme.type.scale ?? 1})`,
+  lineHeight: 0.95,
   fontWeight: theme.type.weight,
   textTransform: theme.type.transform,
   letterSpacing: theme.type.tracking,

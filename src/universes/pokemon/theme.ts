@@ -30,7 +30,7 @@ export const pokemonTheme: UniverseTheme = {
       "radial-gradient(circle at 32% 28%, #FFF7C9 0%, #FFCB05 24%, #E5590F 58%, #6B1306 88%, #2A0702 100%)",
     glow: "rgba(255,190,40,.42)",
     ring: "#FFCB05",
-    orbit: { rx: 300, ry: 95, rev: 1 / 70, phase: 0.5 },
+    orbit: { rx: 300, ry: 95, phase: 0.5 },
   },
   emblem: {
     box: {
@@ -80,7 +80,7 @@ export const pokemonTheme: UniverseTheme = {
       objectFit: "contain",
       imageRendering: "pixelated",
     },
-    placeholder: {},
+    empty: { kind: "initials", box: {} },
     name: {
       fontFamily: "'Lilita One', sans-serif",
       fontSize: 21,
@@ -102,7 +102,6 @@ export const pokemonTheme: UniverseTheme = {
     stagger: 70,
     order: [0, 1, 2, 3, 4, 5],
     hidden: () => "perspective(900px) rotateY(-100deg) translateZ(-40px)",
-    blur: false,
     portal: "circle",
   },
   particle: {

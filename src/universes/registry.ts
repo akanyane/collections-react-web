@@ -1,7 +1,11 @@
+import { onePieceAdapter } from "./onepiece/adapter";
+import { onePieceTheme } from "./onepiece/theme";
 import { pokemonAdapter } from "./pokemon/adapter";
 import { pokemonTheme } from "./pokemon/theme";
 import { rickMortyAdapter } from "./rickmorty/adapter";
 import { rickMortyTheme } from "./rickmorty/theme";
+import { isFandomPlaceholder, starWarsAdapter } from "./starwars/adapter";
+import { starWarsTheme } from "./starwars/theme";
 import type { Universe } from "./types";
 
 /**
@@ -15,9 +19,20 @@ export const UNIVERSES: Universe[] = [
     altPrefix: "Pixel sprite of ",
   },
   {
+    theme: onePieceTheme,
+    adapter: onePieceAdapter,
+    altPrefix: "Portrait of ",
+  },
+  {
     theme: rickMortyTheme,
     adapter: rickMortyAdapter,
     altPrefix: "Portrait of ",
+  },
+  {
+    theme: starWarsTheme,
+    adapter: starWarsAdapter,
+    altPrefix: "Photo of ",
+    isPlaceholderImage: isFandomPlaceholder,
   },
 ];
 
@@ -26,10 +41,11 @@ export const getUniverse = (id: string | undefined) =>
 
 /** Worlds shown on the hub's outer orbit as "coming soon". */
 export const SIGNALS = [
-  { id: "starwars", name: "Star Wars", phase: 0.9 },
-  { id: "ghibli", name: "Studio Ghibli", phase: 2.3 },
-  { id: "harrypotter", name: "Harry Potter", phase: 3.7 },
-  { id: "digimon", name: "Digimon", phase: 5.3 },
+  { id: "ghibli", name: "Studio Ghibli", phase: 1.2 },
+  { id: "harrypotter", name: "Harry Potter", phase: 3.3 },
+  { id: "digimon", name: "Digimon", phase: 5.4 },
 ];
 
-export const SIGNAL_ORBIT = { rx: 690, ry: 250, rev: 1 / 200 };
+/** Live worlds share one period, 90° apart, so they can never overlap. */
+export const WORLD_PERIOD = 48;
+export const SIGNAL_ORBIT = { rx: 690, ry: 250, period: 90 };

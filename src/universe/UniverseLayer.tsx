@@ -1,17 +1,24 @@
 import { motion, useReducedMotion } from "motion/react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Link, type Location, useNavigate } from "react-router";
-import { coverRadius, readPortalOrigin } from "../lib/portal";
+import { readPortalOrigin } from "../lib/portal";
 import { useViewport } from "../lib/useViewport";
 import { useFavourites } from "../redux/hooks";
 import { useCharacters, useUniverseTotals } from "../universes/hooks";
 import { formatCount, MONO } from "../universes/shared";
 import type { Universe } from "../universes/types";
-import { Emblem, titleStyle } from "../universes/visuals";
-import { CharacterGrid } from "./CharacterGrid";
+import { Emblem, isLight, titleStyle } from "../universes/visuals";
+import { CharacterGrid, ROW_HEIGHT } from "./CharacterGrid";
+import {
+  arrivalMs,
+  PORTAL_DELAY_MS,
+  PortalFlash,
+  portalClip,
+  portalDuration,
+  portalEase,
+} from "./Portal";
 
 const COMPACT_BREAKPOINT = 640;
-const ARRIVAL_MS = 1050;
 
 interface UniverseLayerProps {
   universe: Universe;
@@ -36,7 +43,7 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
   const origin = portal ?? { x: width / 2, y: height / 2 };
   const viaPortal = portal !== null && !reduce;
   // Header and cards wait for the portal to finish opening.
-  const arrival = viaPortal ? ARRIVAL_MS / 1000 : 0;
+  const arrival = viaPortal ? arrivalMs(theme) / 1000 : 0;
   // Cards that load before the portal is open wait for it; later ones enter right away.
   const [enterAt] = useState(() => performance.now() + arrival * 1000);
 
@@ -68,14 +75,7 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
     if (next.page !== undefined) scroller.current?.scrollTo({ top: 0 });
   };
 
-  const clip = (open: boolean) => {
-    if (theme.motion.portal === "diagonal") {
-      return open
-        ? "polygon(-30% 0%, 160% 0%, 130% 100%, -60% 100%)"
-        : "polygon(-30% 0%, -30% 0%, -60% 100%, -60% 100%)";
-    }
-    return `circle(${open ? coverRadius() : 0}px at ${origin.x}px ${origin.y}px)`;
-  };
+  const clip = (open: boolean) => portalClip(theme, open, origin, height);
 
   const overlay = reduce
     ? {
@@ -88,9 +88,9 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
         animate: {
           clipPath: clip(true),
           transition: {
-            delay: viaPortal ? 0.38 : 0,
-            duration: 0.75,
-            ease: [0.7, 0, 0.15, 1] as const,
+            delay: viaPortal ? PORTAL_DELAY_MS / 1000 : 0,
+            duration: portalDuration(theme) / 1000,
+            ease: portalEase(theme),
           },
         },
         exit: {
@@ -106,6 +106,12 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
     letterSpacing: ".04em",
   };
 
+  // Translucent fill for buttons and inputs: dark over dark worlds, paper
+  // over light ones (One Piece).
+  const fill = isLight(theme.color.bg)
+    ? `${theme.color.surface}B3`
+    : "rgba(0,0,0,.25)";
+
   const pill: CSSProperties = {
     display: "inline-flex",
     gap: 10,
@@ -115,7 +121,7 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
     padding: "0 18px",
     borderRadius: 999,
     border: "1px solid currentColor",
-    background: "rgba(0,0,0,.25)",
+    background: fill,
     color: "inherit",
     cursor: "pointer",
     fontFamily: MONO,
@@ -129,48 +135,14 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
     textTransform: "uppercase",
     fontSize: 12,
     letterSpacing: ".12em",
-    background: active ? theme.color.primary : "rgba(0,0,0,.25)",
+    background: active ? theme.color.primary : fill,
     color: active ? theme.color.onPrimary : theme.color.ink,
     borderColor: active ? theme.color.primary : theme.color.inkMuted,
   });
 
   return (
     <>
-      {viaPortal && (
-        <motion.div
-          aria-hidden="true"
-          initial={{ transform: "scale(0)", opacity: 0 }}
-          animate={{
-            transform: ["scale(0)", "scale(1.4)", "scale(34)"],
-            opacity: [0, 1, 1, 0],
-            transition: {
-              transform: {
-                duration: 1.28,
-                times: [0, 0.297, 1],
-                ease: [
-                  [0.2, 0.8, 0.2, 1],
-                  [0.3, 0.6, 0.2, 1],
-                ],
-              },
-              opacity: { duration: 1.28, times: [0, 0.156, 0.297, 1] },
-            },
-          }}
-          exit={{ opacity: 0, transition: { duration: 0 } }}
-          style={{
-            position: "fixed",
-            left: origin.x - 30,
-            top: origin.y - 30,
-            width: 60,
-            height: 60,
-            borderRadius: "50%",
-            border: `2px solid ${theme.planet.ring}`,
-            boxShadow: `0 0 40px ${theme.planet.ring}, inset 0 0 24px ${theme.planet.ring}`,
-            zIndex: 90,
-            pointerEvents: "none",
-            willChange: "transform, opacity",
-          }}
-        />
-      )}
+      {viaPortal && <PortalFlash theme={theme} origin={origin} />}
 
       {/* The portal layer itself doesn't scroll, so its backdrop is painted
           once; the content scrolls inside it. */}
@@ -259,10 +231,13 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
               }}
             >
               <h2
-                style={titleStyle(
-                  theme,
-                  compact ? 60 : "clamp(72px, 10vw, 150px)",
-                )}
+                style={{
+                  ...titleStyle(
+                    theme,
+                    compact ? 60 : "clamp(72px, 10vw, 150px)",
+                  ),
+                  ...theme.titleFx,
+                }}
               >
                 {theme.name}
               </h2>
@@ -472,7 +447,7 @@ const Skeleton = ({
       gridTemplateColumns: compact
         ? "repeat(2, minmax(0, 1fr))"
         : "repeat(auto-fill, minmax(190px, 1fr))",
-      gridAutoRows: compact ? 228 : 300,
+      gridAutoRows: compact ? 228 : ROW_HEIGHT,
       gap: compact ? 14 : 24,
     }}
   >

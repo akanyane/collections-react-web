@@ -4,6 +4,8 @@ import { useAppDispatch, useFavourites } from "../redux/hooks";
 import type { Character, Universe } from "../universes/types";
 import { CharacterCard } from "./CharacterCard";
 
+export const ROW_HEIGHT = 340;
+
 interface CharacterGridProps {
   universe: Universe;
   characters: Character[];
@@ -39,7 +41,7 @@ export const CharacterGrid = ({
         gridTemplateColumns: compact
           ? "repeat(2, minmax(0, 1fr))"
           : "repeat(auto-fill, minmax(190px, 1fr))",
-        gridAutoRows: compact ? 228 : 300,
+        gridAutoRows: compact ? 228 : ROW_HEIGHT,
         gap: compact ? 14 : 24,
       }}
     >
@@ -49,6 +51,7 @@ export const CharacterGrid = ({
           universe={universe}
           character={character}
           index={index}
+          count={characters.length}
           entered={entered}
           reduce={reduce}
           compact={compact}

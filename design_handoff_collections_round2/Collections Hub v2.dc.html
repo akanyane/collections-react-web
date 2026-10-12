@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;700;800&family=Lilita+One&family=Rubik+Wet+Paint&family=Michroma&family=Rye&family=Zen+Antique&display=swap">
+<style>
+body{margin:0;background:#0C0C11;color:#E9E6EF;font-family:'Manrope',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#C9C6D6}a:hover{color:#FFFFFF}
+button{font:inherit}
+@keyframes swScan{from{transform:translateY(0)}to{transform:translateY(50%)}}
+</style>
+</helmet>
+<section id="turn-2" style="width:1902px;padding:96px;display:flex;flex-direction:column;gap:72px;box-sizing:content-box">
+  <header style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:end">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#8E8C9C">Collections · Round 2 · Star Wars + One Piece</div>
+      <h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:104px;line-height:.92;color:#F2EFE8">A hologram and <i>a wanted poster.</i></h1>
+    </div>
+    <p style="margin:0;font-size:19px;line-height:1.6;color:#B8B5C4;max-width:640px;text-wrap:pretty">Star Wars is a ship's targeting HUD: cold cyan light, corner brackets, scanlines, and characters that materialise like a hologram. One Piece is the only light world. It's a sheet of parchment marked with map rhumb lines, where every card is a wanted poster with the bounty in Berries and the Japanese name underneath. Both reuse the round-1 contract with a few additions, listed in <a href="#2c">2c</a>.</p>
+  </header>
+
+  <div style="display:flex;gap:72px;align-items:flex-start">
+    <div id="2a" style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;gap:12px;align-items:center"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:4px 8px;border-radius:6px;background:#F2EFE8;color:#0C0C11;font-weight:500">2a</span><span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#8E8C9C;letter-spacing:.08em">HUB · DESKTOP 1440 — 4 worlds on locked orbits, click to travel</span></div>
+      <div onMouseMove="{{ hubMouse }}" style="position:relative;width:1440px;height:900px;overflow:hidden;border-radius:4px;background:radial-gradient(ellipse 55% 45% at 50% 52%, rgba(130,120,255,.10), transparent 70%), radial-gradient(ellipse 35% 28% at 84% 14%, rgba(255,120,200,.06), transparent 70%), #05050A;font-family:'Manrope',sans-serif">
+        <div style="{{ portal.map }}">
+          <div ref="{{ starRef }}" style="position:absolute;inset:-30px">
+            <sc-for list="{{ stars }}" as="s" hint-placeholder-count="0"><div style="{{ s.style }}"></div></sc-for>
+          </div>
+          <div style="position:absolute;left:420px;top:375px;width:600px;height:190px;border-radius:50%;border:1px solid rgba(242,239,232,.10)"></div>
+          <div style="position:absolute;left:335px;top:348px;width:770px;height:244px;border-radius:50%;border:1px solid rgba(242,239,232,.09)"></div>
+          <div style="position:absolute;left:250px;top:320px;width:940px;height:300px;border-radius:50%;border:1px solid rgba(242,239,232,.08)"></div>
+          <div style="position:absolute;left:120px;top:275px;width:1200px;height:390px;border-radius:50%;border:1px solid rgba(242,239,232,.07)"></div>
+          <div style="position:absolute;left:30px;top:220px;width:1380px;height:500px;border-radius:50%;border:1px dashed rgba(242,239,232,.07)"></div>
+          <div style="position:absolute;left:720px;top:470px;transform:translate(-50%,-50%);width:520px;height:520px;border-radius:50%;background:radial-gradient(circle, rgba(242,239,232,.09) 0%, rgba(242,239,232,.02) 40%, transparent 68%);pointer-events:none"></div>
+          <div style="position:absolute;left:720px;top:470px;transform:translate(-50%,-50%);z-index:10;text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px">
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#8E8C9C">Multiverse hub</div>
+            <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:84px;line-height:.9;color:#F2EFE8">Collections</div>
+            <div style="font-family:'Instrument Serif',serif;font-size:22px;color:#C9C6D6">{{ totalCollected }} characters collected across {{ liveCount }} worlds</div>
+          </div>
+          <div ref="{{ mapRef }}" style="position:absolute;inset:0">
+            <sc-for list="{{ planets }}" as="p" hint-placeholder-count="0">
+              <div data-planet="{{ p.id }}" role="{{ p.role }}" tabIndex="{{ p.tab }}" aria-label="{{ p.aria }}" onMouseEnter="{{ p.onEnter }}" onMouseLeave="{{ p.onLeave }}" onFocus="{{ p.onEnter }}" onBlur="{{ p.onLeave }}" onClick="{{ p.onClick }}" onKeyDown="{{ p.onKey }}" style="{{ p.wrap }}">
+                <div style="{{ p.sphere }}"></div>
+                <sc-if value="{{ p.live }}">
+                  <svg width="{{ p.box }}" height="{{ p.box }}" viewBox="{{ p.vb }}" style="position:absolute;left:-14px;top:-14px;overflow:visible;pointer-events:none">
+                    <circle cx="{{ p.c }}" cy="{{ p.c }}" r="{{ p.r }}" fill="none" stroke="rgba(242,239,232,0.16)" strokeWidth="1.5"></circle>
+                    <circle cx="{{ p.c }}" cy="{{ p.c }}" r="{{ p.r }}" fill="none" stroke="{{ p.ringColor }}" strokeWidth="3" strokeLinecap="round" strokeDasharray="{{ p.dash }}" transform="{{ p.rot }}"></circle>
+                  </svg>
+                </sc-if>
+                <div data-label="1" style="{{ p.labelStyle }}">
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#C9C6D6">{{ p.name }}</div>
+                  <sc-if value="{{ p.live }}"><div style="font-family:'Instrument Serif',serif;font-size:30px;line-height:1;color:#F2EFE8">{{ p.count }}</div></sc-if>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8E8C9C">{{ p.sub }}</div>
+                  <div style="{{ p.ctaStyle }}">{{ p.cta }}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="{{ portal.ring }}"></div>
+        <div style="position:absolute;left:40px;top:32px;right:40px;display:flex;justify-content:space-between;align-items:center;z-index:50;pointer-events:none">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.2em;color:#8E8C9C">COLLECTIONS / HUB</div>
+          <div style="display:flex;gap:10px;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#C9C6D6;border:1px solid rgba(242,239,232,.16);border-radius:999px;padding:8px 14px"><span style="padding:2px 6px;border-radius:4px;background:rgba(242,239,232,.1)">⌘K</span><span>Jump to a universe</span></div>
+        </div>
+        <div style="position:absolute;left:40px;bottom:32px;z-index:50;display:flex;gap:24px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8E8C9C;pointer-events:none">
+          <span style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:8px;border-radius:50%;background:#F2EFE8"></span>{{ liveCount }} worlds charted</span>
+          <span style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:8px;border-radius:50%;border:1px dashed #8E8C9C"></span>{{ signalCount }} signals detected</span>
+        </div>
+        <div style="{{ portal.overlay }}">
+          <div style="{{ portal.content }}">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <button onClick="{{ back }}" style="display:flex;gap:10px;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.08em">← Back to the hub</button>
+              <div style="display:flex;gap:12px;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase"><div style="{{ arr.emblem.box }}"><div style="{{ arr.emblem.inner }}"></div>{{ arr.emblem.text }}</div><span>{{ arr.api }}</span></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-top:48px">
+              <h2 style="{{ arr.titleStyle }}">{{ arr.name }}</h2>
+              <div style="{{ arr.mutedStyle }}">{{ arr.stats }}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:24px;margin-top:48px;height:340px">
+              <sc-for list="{{ arrCards }}" as="c" hint-placeholder-count="0">
+                <div style="{{ c.outer }}"><div onMouseMove="{{ c.onMove }}" onMouseLeave="{{ c.onLeave }}" style="{{ c.tilt }}"><div style="{{ c.card }}">
+                  <div style="{{ c.kickerStyle }}">{{ c.kicker }}</div>
+                  <div style="{{ c.imgWrap }}"><sc-if value="{{ c.hasImg }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ c.alt }}" style="{{ c.imgStyle }}"></div></sc-if><sc-if value="{{ c.noImg }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ c.alt }}" style="{{ c.ph }}"><span data-fit="1" style="{{ c.phTextStyle }}">{{ c.phText }}</span><span style="{{ c.phCapStyle }}">{{ c.phCaption }}</span></div></sc-if><div style="{{ c.stampStyle }}">{{ c.stamp }}</div></div>
+                  <div style="{{ c.nameStyle }}">{{ c.name }}</div><div style="{{ c.metaStyle }}">{{ c.meta }}</div><div style="{{ c.extraStyle }}">{{ c.extra }}</div><div aria-hidden="true" style="{{ c.holo }}"></div>
+                </div></div></div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="2b" style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;gap:12px;align-items:center"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:4px 8px;border-radius:6px;background:#F2EFE8;color:#0C0C11;font-weight:500">2b</span><span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#8E8C9C;letter-spacing:.08em">HUB · MOBILE 390 — 4 worlds + 3 signals</span></div>
+      <div onPointerDown="{{ mDown }}" onPointerUp="{{ mUp }}" style="position:relative;width:390px;height:844px;overflow:hidden;border-radius:44px;border:1px solid rgba(242,239,232,.14);background:radial-gradient(ellipse 80% 40% at 50% 32%, rgba(130,120,255,.12), transparent 70%), #05050A;touch-action:pan-y;user-select:none">
+        <div style="{{ mPortal.map }}">
+          <sc-for list="{{ mStars }}" as="s" hint-placeholder-count="0"><div style="{{ s.style }}"></div></sc-for>
+          <div style="position:absolute;left:24px;right:24px;top:58px;display:flex;justify-content:space-between;align-items:baseline">
+            <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:32px;color:#F2EFE8">Collections</div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#C9C6D6">{{ totalCollected }} collected</div>
+          </div>
+          <div style="{{ mBig.wrap }}">
+            <div style="{{ mBig.sphere }}"></div>
+            <svg width="206" height="206" viewBox="0 0 206 206" style="position:absolute;left:-18px;top:-18px;overflow:visible">
+              <circle cx="103" cy="103" r="97" fill="none" stroke="rgba(242,239,232,0.16)" strokeWidth="1.5"></circle>
+              <circle cx="103" cy="103" r="97" fill="none" stroke="{{ mBig.ringColor }}" strokeWidth="3" strokeLinecap="round" strokeDasharray="{{ mBig.dash }}" transform="rotate(-90 103 103)"></circle>
+            </svg>
+          </div>
+          <div style="position:absolute;left:24px;right:24px;top:400px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8E8C9C">{{ mBig.index }}</div>
+            <div style="{{ mBig.nameStyle }}">{{ mBig.name }}</div>
+            <div style="font-family:'Instrument Serif',serif;font-size:22px;color:#C9C6D6">{{ mBig.count }}</div>
+          </div>
+          <div style="position:absolute;left:24px;right:24px;top:560px;display:flex;gap:10px;align-items:center">
+            <button onClick="{{ mPrev }}" aria-label="Previous universe" style="width:52px;height:52px;flex:none;border-radius:50%;border:1px solid rgba(242,239,232,.22);background:transparent;color:#F2EFE8;font-size:20px;cursor:pointer">‹</button>
+            <button onClick="{{ mEnter }}" style="flex:1;height:52px;border-radius:999px;border:none;background:#F2EFE8;color:#0C0C11;font-weight:700;font-size:16px;cursor:pointer">Enter universe</button>
+            <button onClick="{{ mNext }}" aria-label="Next universe" style="width:52px;height:52px;flex:none;border-radius:50%;border:1px solid rgba(242,239,232,.22);background:transparent;color:#F2EFE8;font-size:20px;cursor:pointer">›</button>
+          </div>
+          <div style="position:absolute;left:-55px;top:685px;width:500px;height:300px;border-radius:50%;border:1px solid rgba(242,239,232,.14)"></div>
+          <sc-for list="{{ mItems }}" as="it" hint-placeholder-count="0"><div role="{{ it.role }}" aria-label="{{ it.aria }}" onClick="{{ it.onClick }}" style="{{ it.style }}"></div></sc-for>
+          <div style="position:absolute;left:0;right:0;bottom:26px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;color:#8E8C9C">SWIPE TO ORBIT</div>
+        </div>
+        <div style="{{ mPortal.overlay }}">
+          <div style="{{ mPortal.content }}">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <button onClick="{{ mBack }}" aria-label="Back to the hub" style="width:44px;height:44px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;font-size:18px">←</button>
+              <div style="{{ mArr.emblem.box }}"><div style="{{ mArr.emblem.inner }}"></div>{{ mArr.emblem.text }}</div>
+            </div>
+            <h2 style="{{ mArr.titleStyle }}">{{ mArr.name }}</h2>
+            <div style="{{ mArr.mutedStyle }}">{{ mArr.stats }}</div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,250px);gap:14px;margin-top:8px">
+              <sc-for list="{{ mCards }}" as="c" hint-placeholder-count="0">
+                <div style="{{ c.outer }}"><div style="{{ c.tilt }}"><div style="{{ c.card }}">
+                  <div style="{{ c.kickerStyle }}">{{ c.kicker }}</div>
+                  <div style="{{ c.imgWrap }}"><sc-if value="{{ c.hasImg }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ c.alt }}" style="{{ c.imgStyle }}"></div></sc-if><sc-if value="{{ c.noImg }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ c.alt }}" style="{{ c.ph }}"><span data-fit="1" style="{{ c.phTextStyle }}">{{ c.phText }}</span><span style="{{ c.phCapStyle }}">{{ c.phCaption }}</span></div></sc-if><div style="{{ c.stampStyle }}">{{ c.stamp }}</div></div>
+                  <div style="{{ c.nameStyle }}">{{ c.name }}</div><div style="{{ c.metaStyle }}">{{ c.meta }}</div><div style="{{ c.extraStyle }}">{{ c.extra }}</div>
+                </div></div></div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="2c" style="display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;gap:12px;align-items:center"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:4px 8px;border-radius:6px;background:#F2EFE8;color:#0C0C11;font-weight:500">2c</span><span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#8E8C9C;letter-spacing:.08em">THEME SHEETS · STAR WARS + ONE PIECE — hover the cards, press Replay</span></div>
+    <div style="background:#111118;border:1px solid rgba(242,239,232,.08);border-radius:24px;padding:40px 48px;display:grid;grid-template-columns:320px minmax(0,1fr);gap:48px">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <h3 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:44px;line-height:1;color:#F2EFE8">Contract additions</h3>
+        <p style="margin:0;font-size:15px;line-height:1.6;color:#B8B5C4">Optional fields and new union members. Pokémon and Rick and Morty keep working unchanged.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;font-size:14px;line-height:1.5;color:#B8B5C4">
+        <div style="display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid rgba(242,239,232,.1)"><span style="font-family:'IBM Plex Mono',monospace;color:#F2EFE8">source.image</span><span>+ <code>'mixed'</code>: photos, transparent PNGs and missing images in one list</span></div>
+        <div style="display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid rgba(242,239,232,.1)"><span style="font-family:'IBM Plex Mono',monospace;color:#F2EFE8">type.alt?</span><span>Second script font. One Piece uses it for Japanese names.</span></div>
+        <div style="display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid rgba(242,239,232,.1)"><span style="font-family:'IBM Plex Mono',monospace;color:#F2EFE8">type.scale? · titleFx?</span><span>Title size multiplier for wide faces (Michroma 0.6), plus an optional title transform.</span></div>
+        <div style="display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid rgba(242,239,232,.1)"><span style="font-family:'IBM Plex Mono',monospace;color:#F2EFE8">card.kicker? · stamp?</span><span>Line above the image well (HOLO-ID, WANTED) and a status overlay (DECEASED).</span></div>
+        <div style="display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid rgba(242,239,232,.1)"><span style="font-family:'IBM Plex Mono',monospace;color:#F2EFE8">card.empty</span><span>Themed no-image state: <code>'reticle'</code> (SW) or <code>'kana'</code> (OP, the Japanese name set vertically).</span></div>
+        <div style="display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid rgba(242,239,232,.1)"><span style="font-family:'IBM Plex Mono',monospace;color:#F2EFE8">card.hover</span><span>+ <code>'scanline'</code> · <code>'lantern'</code></span></div>
+        <div style="display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid rgba(242,239,232,.1)"><span style="font-family:'IBM Plex Mono',monospace;color:#F2EFE8">motion</span><span>order + <code>'center-out'</code>, plus <code>rest?</code> (resting transform) and <code>filterFrom?</code></span></div>
+        <div style="display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid rgba(242,239,232,.1)"><span style="font-family:'IBM Plex Mono',monospace;color:#F2EFE8">motion.portal</span><span>+ <code>'slit'</code> · <code>'tide'</code>, each with its own duration</span></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">
+      <sc-for list="{{ sheets }}" as="t" hint-placeholder-count="2">
+        <div style="{{ t.sheetStyle }}">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="display:flex;gap:14px;align-items:center"><div style="{{ t.emblem.box }}"><div style="{{ t.emblem.inner }}"></div>{{ t.emblem.text }}</div><div style="{{ t.mutedMono }}">{{ t.api }}</div></div>
+            <div style="{{ t.tagStyle }}">{{ t.tag }}</div>
+          </div>
+          <h3 style="{{ t.titleStyle }}">{{ t.name }}</h3>
+          <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="{{ t.mutedMono }}">COLOR</div>
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+                <sc-for list="{{ t.swatches }}" as="sw" hint-placeholder-count="8"><div style="{{ sw.style }}"><span>{{ sw.key }}</span><span style="opacity:.8">{{ sw.hex }}</span></div></sc-for>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <sc-for list="{{ t.contrasts }}" as="cr" hint-placeholder-count="2"><div style="{{ t.chipStyle }}">{{ cr.label }} · {{ cr.value }} · {{ cr.pass }}</div></sc-for>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="{{ t.mutedMono }}">DISPLAY TYPE · {{ t.fontLabel }}</div>
+              <div style="{{ t.typeSample }}">{{ t.sampleName }}</div>
+              <div style="{{ t.altLabelStyle }}">ALT · {{ t.altLabel }}</div>
+              <div style="{{ t.altSampleStyle }}">{{ t.altSample }}</div>
+              <div style="{{ t.specStyle }}">{{ t.typeSpec }}</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;align-items:start">
+            <div style="height:300px">
+              <sc-for list="{{ t.sampleList }}" as="c" hint-placeholder-count="1">
+                <div style="{{ c.outer }}"><div onMouseMove="{{ c.onMove }}" onMouseLeave="{{ c.onLeave }}" style="{{ c.tilt }}"><div style="{{ c.card }}">
+                  <div style="{{ c.kickerStyle }}">{{ c.kicker }}</div>
+                  <div style="{{ c.imgWrap }}"><sc-if value="{{ c.hasImg }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ c.alt }}" style="{{ c.imgStyle }}"></div></sc-if><sc-if value="{{ c.noImg }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ c.alt }}" style="{{ c.ph }}"><span data-fit="1" style="{{ c.phTextStyle }}">{{ c.phText }}</span><span style="{{ c.phCapStyle }}">{{ c.phCaption }}</span></div></sc-if><div style="{{ c.stampStyle }}">{{ c.stamp }}</div></div>
+                  <div style="{{ c.nameStyle }}">{{ c.name }}</div><div style="{{ c.metaStyle }}">{{ c.meta }}</div><div style="{{ c.extraStyle }}">{{ c.extra }}</div><div aria-hidden="true" style="{{ c.holo }}"></div>
+                </div></div></div>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="{{ t.mutedMono }}">CARD · hover me</div>
+              <sc-for list="{{ t.cardTokens }}" as="ck" hint-placeholder-count="5"><div style="{{ t.rowStyle }}"><span style="{{ t.mutedMono }}">{{ ck.k }}</span><span>{{ ck.v }}</span></div></sc-for>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="{{ t.mutedMono }}">IMAGE STATES</div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:16px;height:300px">
+              <sc-for list="{{ t.states }}" as="c" hint-placeholder-count="3">
+                <div style="{{ c.outer }}"><div onMouseMove="{{ c.onMove }}" onMouseLeave="{{ c.onLeave }}" style="{{ c.tilt }}"><div style="{{ c.card }}">
+                  <div style="{{ c.kickerStyle }}">{{ c.kicker }}</div>
+                  <div style="{{ c.imgWrap }}"><sc-if value="{{ c.hasImg }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ c.alt }}" style="{{ c.imgStyle }}"></div></sc-if><sc-if value="{{ c.noImg }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ c.alt }}" style="{{ c.ph }}"><span data-fit="1" style="{{ c.phTextStyle }}">{{ c.phText }}</span><span style="{{ c.phCapStyle }}">{{ c.phCaption }}</span></div></sc-if><div style="{{ c.stampStyle }}">{{ c.stamp }}</div></div>
+                  <div style="{{ c.nameStyle }}">{{ c.name }}</div><div style="{{ c.metaStyle }}">{{ c.meta }}</div><div style="{{ c.extraStyle }}">{{ c.extra }}</div><div aria-hidden="true" style="{{ c.holo }}"></div>
+                </div></div></div>
+              </sc-for>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+              <sc-for list="{{ t.stateLabels }}" as="sl" hint-placeholder-count="3"><div style="{{ t.specStyle }}">{{ sl.label }}</div></sc-for>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="{{ t.mutedMono }}">SIGNATURE ENTRY · {{ t.motionName }}</div>
+              <button onClick="{{ t.replay }}" style="{{ t.buttonStyle }}">Replay</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:12px;height:210px">
+              <sc-for list="{{ t.minis }}" as="c" hint-placeholder-count="5">
+                <div style="{{ c.outer }}"><div style="{{ c.tilt }}"><div style="{{ c.card }}">
+                  <div style="{{ c.kickerStyle }}">{{ c.kicker }}</div>
+                  <div style="{{ c.imgWrap }}"><sc-if value="{{ c.hasImg }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ c.alt }}" style="{{ c.imgStyle }}"></div></sc-if><sc-if value="{{ c.noImg }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ c.alt }}" style="{{ c.ph }}"><span data-fit="1" style="{{ c.phTextStyle }}">{{ c.phText }}</span><span style="{{ c.phCapStyle }}">{{ c.phCaption }}</span></div></sc-if><div style="{{ c.stampStyle }}">{{ c.stamp }}</div></div>
+                  <div style="{{ c.nameStyle }}">{{ c.name }}</div>
+                </div></div></div>
+              </sc-for>
+            </div>
+            <div style="{{ t.specStyle }}">{{ t.motionSpec }}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px">
+            <div style="display:flex;flex-direction:column;gap:8px"><div style="{{ t.mutedMono }}">PORTAL · {{ t.portalKind }}</div><div style="font-size:14px;line-height:1.5">{{ t.portalName }}</div></div>
+            <div style="display:flex;flex-direction:column;gap:8px"><div style="{{ t.mutedMono }}">PARTICLES · {{ t.particleShape }}</div><div style="display:flex;gap:8px;align-items:center"><sc-for list="{{ t.particles }}" as="pt" hint-placeholder-count="4"><div style="{{ pt.style }}"></div></sc-for></div></div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div id="2d" style="display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;gap:12px;align-items:center"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:4px 8px;border-radius:6px;background:#F2EFE8;color:#0C0C11;font-weight:500">2d</span><span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#8E8C9C;letter-spacing:.08em">MOTION SPEC · ROUND 2 — transform, opacity, filter and clip-path only</span></div>
+    <div style="background:#111118;border:1px solid rgba(242,239,232,.08);border-radius:24px;padding:48px;display:flex;flex-direction:column;gap:28px">
+      <h3 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:48px;color:#F2EFE8">New motion</h3>
+      <div style="display:grid;grid-template-columns:210px 170px 250px minmax(0,1.4fr) minmax(0,1fr);font-size:14px;line-height:1.55;color:#B8B5C4">
+        <div style="padding:12px 16px 12px 0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:#8E8C9C;border-bottom:1px solid rgba(242,239,232,.14)">INTERACTION</div><div style="padding:12px 16px 12px 0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:#8E8C9C;border-bottom:1px solid rgba(242,239,232,.14)">TIMING</div><div style="padding:12px 16px 12px 0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:#8E8C9C;border-bottom:1px solid rgba(242,239,232,.14)">EASING</div><div style="padding:12px 16px 12px 0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:#8E8C9C;border-bottom:1px solid rgba(242,239,232,.14)">IMPLEMENTATION</div><div style="padding:12px 0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:#8E8C9C;border-bottom:1px solid rgba(242,239,232,.14)">PREFERS-REDUCED-MOTION</div>
+
+        <div style="padding:16px 16px 16px 0;color:#F2EFE8;border-bottom:1px solid rgba(242,239,232,.08)">Hub · locked orbits</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">48s / rev (worlds) · 90s (signals)</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">linear</div><div style="padding:16px 16px 16px 0;border-bottom:1px solid rgba(242,239,232,.08)">All live worlds share one period with phases 90° apart (Pokémon φ, One Piece φ+180°, Rick and Morty φ+90°, Star Wars φ+270°), so no two worlds can ever cross. Labels sit on the outer side. A label hides when its box meets the core text or another world, unless that world is hovered or focused.</div><div style="padding:16px 0;border-bottom:1px solid rgba(242,239,232,.08)">Frozen at phase positions.</div>
+
+        <div style="padding:16px 16px 16px 0;color:#F2EFE8;border-bottom:1px solid rgba(242,239,232,.08)">SW · Holo materialise</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">560ms · stagger 70ms</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">cubic-bezier(.16,1,.3,1)</div><div style="padding:16px 16px 16px 0;border-bottom:1px solid rgba(242,239,232,.08)">From <code>scaleY(.03) scaleX(1.08)</code> + <code>filter: brightness(2.6) blur(3px)</code>, opacity 0, to none. Order is center-out: delay = |i − (n−1)/2| × 70ms.</div><div style="padding:16px 0;border-bottom:1px solid rgba(242,239,232,.08)">Opacity 220ms, 30ms stagger.</div>
+
+        <div style="padding:16px 16px 16px 0;color:#F2EFE8;border-bottom:1px solid rgba(242,239,232,.08)">SW · Portal slit</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">beam 380ms → open 750ms</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">beam (.2,.8,.2,1) · open (.7,0,.15,1)</div><div style="padding:16px 16px 16px 0;border-bottom:1px solid rgba(242,239,232,.08)">A 2px cyan beam grows <code>scaleX(0→1)</code> from the planet's x at the planet's y. The backdrop then opens vertically, <code>clip-path: inset(y 0 H−y 0)</code> → <code>inset(0)</code>, while the beam goes <code>scaleY(30)</code> and fades out over 700ms.</div><div style="padding:16px 0;border-bottom:1px solid rgba(242,239,232,.08)">250ms crossfade.</div>
+
+        <div style="padding:16px 16px 16px 0;color:#F2EFE8;border-bottom:1px solid rgba(242,239,232,.08)">SW · Scanline hover</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">2.2s loop · fade 300ms</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">linear, infinite</div><div style="padding:16px 16px 16px 0;border-bottom:1px solid rgba(242,239,232,.08)">A layer 200% tall (scanlines + a bright band) moves <code>translateY(0 → 50%)</code> in <code>screen</code> mode, running only while hovered. The static 1px scanlines on the photo are baked into its background.</div><div style="padding:16px 0;border-bottom:1px solid rgba(242,239,232,.08)">Static scanlines, no sweep.</div>
+
+        <div style="padding:16px 16px 16px 0;color:#F2EFE8;border-bottom:1px solid rgba(242,239,232,.08)">OP · Posted</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">820ms · stagger 85ms</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">cubic-bezier(.34,1.9,.5,1)</div><div style="padding:16px 16px 16px 0;border-bottom:1px solid rgba(242,239,232,.08)">Each poster drops in from <code>translateY(−48px) rotate(±6–9°)</code>, pivoting on its top edge (pinned), swings past rest once, then settles at a slight tilt (±0.6–1.2°). Scatter order [1,3,0,5,2,4].</div><div style="padding:16px 0;border-bottom:1px solid rgba(242,239,232,.08)">Opacity only, resting tilt kept.</div>
+
+        <div style="padding:16px 16px 16px 0;color:#F2EFE8;border-bottom:1px solid rgba(242,239,232,.08)">OP · Portal tide</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">950ms</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">cubic-bezier(.45,0,.2,1)</div><div style="padding:16px 16px 16px 0;border-bottom:1px solid rgba(242,239,232,.08)">A <code>clip-path: polygon()</code> wave (9 points, ±4% amplitude) rises from 112% to −12%. The crests swap high/low as it rises, so the water seems to roll. Gold ring on the planet.</div><div style="padding:16px 0;border-bottom:1px solid rgba(242,239,232,.08)">250ms crossfade.</div>
+
+        <div style="padding:16px 16px 16px 0;color:#F2EFE8;border-bottom:1px solid rgba(242,239,232,.08)">OP · Lantern hover</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">fade 300ms</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;border-bottom:1px solid rgba(242,239,232,.08)">ease</div><div style="padding:16px 16px 16px 0;border-bottom:1px solid rgba(242,239,232,.08)">A warm radial light follows <code>--mx/--my</code> in <code>soft-light</code> over the paper, plus the shared tilt.</div><div style="padding:16px 0;border-bottom:1px solid rgba(242,239,232,.08)">Light only, no tilt.</div>
+
+        <div style="padding:16px 16px 16px 0;color:#F2EFE8">Image fallback</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px">200ms</div><div style="padding:16px 16px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:13px">ease-out</div><div style="padding:16px 16px 16px 0">On <code>image: null</code> or <code>img.onerror</code>, crossfade to the theme's <code>card.empty</code> state. For Star Wars this matters: about 25% of records and some broken Fandom links.</div><div style="padding:16px 0">Instant swap.</div>
+      </div>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;reducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;orbitSpeed&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:1,&quot;min&quot;:0,&quot;max&quot;:4,&quot;step&quot;:0.25,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;showSignals&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Hub&quot;},&quot;opLuffyImage&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;One Piece images (paste image_url)&quot;},&quot;opZoroImage&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;One Piece images (paste image_url)&quot;},&quot;opRobinMangaImage&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;One Piece images (paste image_url)&quot;}}">
+const CX = 720, CY = 470, TAU = Math.PI * 2, PERIOD = 48, SIG_PERIOD = 90;
+const MONO = "'IBM Plex Mono', ui-monospace, monospace";
+const SANS = "'Manrope', system-ui, sans-serif";
+const MICH = "'Michroma', sans-serif", RYE = "'Rye', serif", ZEN = "'Zen Antique', serif";
+const PK = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+const RM = 'https://rickandmortyapi.com/api/character/avatar/';
+const SWI = 'https://vignette.wikia.nocookie.net/starwars/images/';
+function lum(h) { const n = h.replace('#', ''); const c = [0, 2, 4].map(i => { const v = parseInt(n.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+function ratio(a, b) { const A = lum(a), B = lum(b); return (Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05); }
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const fmt = n => n.toLocaleString('en-US');
+const NONE = { display: 'none' };
+const TILT = { height: '100%', transition: 'transform 180ms ease-out', transformStyle: 'preserve-3d', willChange: 'transform' };
+const BOX = { position: 'relative', overflow: 'hidden', height: '100%', boxSizing: 'border-box', padding: 10, display: 'flex', flexDirection: 'column', gap: 6 };
+const HOLO = { position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 'var(--h, 0)', transition: 'opacity 300ms ease' };
+const CY_ = '#59C8FF';
+const L = `linear-gradient(${CY_},${CY_})`;
+const SW_CORNERS = [`${L} left top/16px 2px no-repeat`, `${L} left top/2px 16px no-repeat`, `${L} right top/16px 2px no-repeat`, `${L} right top/2px 16px no-repeat`, `${L} left bottom/16px 2px no-repeat`, `${L} left bottom/2px 16px no-repeat`, `${L} right bottom/16px 2px no-repeat`, `${L} right bottom/2px 16px no-repeat`].join(', ');
+const SW_SCAN = { position: 'absolute', left: 0, right: 0, top: '-100%', height: '200%', pointerEvents: 'none', opacity: 'var(--h, 0)', transition: 'opacity 300ms ease', mixBlendMode: 'screen', background: 'repeating-linear-gradient(0deg, rgba(111,211,255,0) 0 2px, rgba(111,211,255,.16) 2px 3px), linear-gradient(180deg, transparent 42%, rgba(111,211,255,.28) 50%, transparent 58%)' };
+
+const THEMES = {
+  pokemon: {
+    id: 'pokemon', name: 'Pokémon', api: 'PokéAPI', collected: 37, total: 1025, size: 84, ring: '#FFCB05',
+    orbit: { rx: 300, ry: 95, phase: 0.5 },
+    color: { primary: '#CC2A0B', secondary: '#FFCB05', accent: '#3DD6FF', bg: '#0B1026', surface: '#161D45', ink: '#F4F6FF', inkMuted: '#A9B1DA', onPrimary: '#FFFFFF' },
+    type: { display: "'Lilita One', sans-serif", label: 'Lilita One', transform: 'none', tracking: '0.01em', weight: 400 },
+    backdrop: 'radial-gradient(circle at 1px 1px, rgba(255,203,5,.16) 1px, transparent 1.6px) 0 0/22px 22px, radial-gradient(ellipse at 78% -10%, rgba(204,42,11,.55), transparent 60%), radial-gradient(ellipse at 4% 110%, rgba(61,214,255,.26), transparent 55%), #0B1026',
+    sphere: 'radial-gradient(circle at 32% 28%, #FFF7C9 0%, #FFCB05 24%, #E5590F 58%, #6B1306 88%, #2A0702 100%)', glow: 'rgba(255,190,40,.42)',
+    emblem: { box: { width: 34, height: 34, borderRadius: '50%', background: 'linear-gradient(180deg,#CC2A0B 0 44%,#0B1026 44% 56%,#F4F6FF 56% 100%)', border: '2px solid #0B1026', boxShadow: '0 0 0 2px #FFCB05', display: 'grid', placeItems: 'center', flex: 'none' }, inner: { width: 10, height: 10, borderRadius: '50%', background: '#F4F6FF', border: '3px solid #0B1026' }, text: '' },
+    card: {
+      box: { ...BOX, background: 'linear-gradient(160deg,#FFF6CF 0%,#FFE27A 100%)', border: '4px solid #FFCB05', borderRadius: 16, boxShadow: '0 0 0 2px #1A1D4A, 0 22px 40px -12px rgba(0,0,0,.6)', color: '#1A1D4A' },
+      well: { flex: 1, minHeight: 0, position: 'relative', borderRadius: 10, background: 'radial-gradient(circle at 50% 45%, #FFFFFF 0%, #D6ECFF 68%, #A9CFF2 100%)', border: '2px solid #1A1D4A', display: 'grid', placeItems: 'center', overflow: 'hidden' },
+      img: { width: '92%', height: '92%', backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', imageRendering: 'pixelated' },
+      name: { fontFamily: "'Lilita One', sans-serif", fontSize: 21, lineHeight: 1 }, meta: { fontFamily: MONO, fontSize: 11, color: '#3A3F75' },
+      holo: { ...HOLO, mixBlendMode: 'color-dodge', background: 'radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.75) 0%, transparent 42%), linear-gradient(115deg, transparent 12%, rgba(255,0,170,.38) 30%, rgba(0,230,255,.38) 48%, rgba(255,240,0,.38) 66%, transparent 84%)', backgroundSize: '100% 100%, 220% 220%', backgroundPosition: 'center, var(--mx,50%) var(--my,50%)' }
+    },
+    motion: { dur: 620, ease: 'cubic-bezier(.34,1.56,.64,1)', stagger: 70, order: [0, 1, 2, 3, 4, 5], hidden: () => 'perspective(900px) rotateY(-100deg) translateZ(-40px)', clip: 'circle' },
+    stats: '37 of 1,025 collected · pixel sprites from PokéAPI',
+    chars: [
+      { name: 'Pikachu', meta: '#025 · Electric', img: PK + '25.png' }, { name: 'Bulbasaur', meta: '#001 · Grass / Poison', img: PK + '1.png' },
+      { name: 'Charmander', meta: '#004 · Fire', img: PK + '4.png' }, { name: 'Squirtle', meta: '#007 · Water', img: PK + '7.png' },
+      { name: 'Gengar', meta: '#094 · Ghost / Poison', img: PK + '94.png' }, { name: 'Eevee', meta: '#133 · Normal', img: PK + '133.png' }
+    ], altPrefix: 'Pixel sprite of '
+  },
+  onepiece: {
+    id: 'onepiece', name: 'One Piece', api: 'onepieceapi.com', collected: 21, total: 690, size: 76, ring: '#D9A441',
+    orbit: { rx: 385, ry: 122, phase: 0.5 + Math.PI },
+    color: { primary: '#B3261E', secondary: '#D9A441', accent: '#1F6F78', bg: '#E6D3AC', surface: '#F2E6C9', ink: '#2A1A0E', inkMuted: '#5E4630', onPrimary: '#FFF5E1' },
+    type: { display: RYE, label: 'Rye', transform: 'none', tracking: '0.02em', weight: 400, alt: ZEN, altLabel: 'Zen Antique (Japanese names)', scale: 0.9 },
+    backdrop: 'repeating-conic-gradient(from 0deg at 82% 26%, rgba(42,26,14,.14) 0deg .35deg, transparent .35deg 11.25deg), radial-gradient(ellipse at 14% 88%, rgba(120,72,30,.28), transparent 45%), radial-gradient(ellipse at 92% 6%, rgba(120,72,30,.2), transparent 40%), radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(80,45,15,.38) 100%), #E6D3AC',
+    sphere: 'linear-gradient(100deg, transparent 47%, rgba(179,38,30,.85) 47% 51%, transparent 51%), radial-gradient(circle at 64% 66%, #D8C285 0 6%, transparent 6.5%), radial-gradient(circle at 36% 44%, #D8C285 0 4%, transparent 4.5%), radial-gradient(circle at 30% 28%, #BDF0F0 0%, #3FB6C2 26%, #1F6F78 58%, #0B2E35 86%, #041417 100%)', glow: 'rgba(63,182,194,.42)',
+    emblem: { box: { width: 34, height: 34, borderRadius: '50%', background: 'radial-gradient(circle at 35% 30%, #FFFFFF 0%, #F2E6C9 30%, #CDB98C 100%)', border: '2px solid #2A1A0E', boxShadow: '0 0 0 2px #D9A441', display: 'grid', placeItems: 'center', flex: 'none' }, inner: { width: 4, height: 24, borderRadius: 2, background: 'linear-gradient(#B3261E 50%, #2A1A0E 50%)', transform: 'rotate(35deg)' }, text: '' },
+    card: {
+      tokens: [['frame', 'aged-paper wanted poster, inner ink rule, burnt-edge vignette'], ['radius', '2px'], ['well', 'cover, top-weighted · multiply + sepia(.28) so colour shots and B&W manga panels both sit in the paper'], ['empty', 'kana: Japanese name set vertically in ink wash'], ['hover', 'lantern light (soft-light)']],
+      box: { ...BOX, padding: '12px 12px 10px', alignItems: 'center', textAlign: 'center', background: 'radial-gradient(ellipse at 20% 15%, rgba(120,72,30,.18), transparent 40%), radial-gradient(ellipse at 85% 90%, rgba(120,72,30,.24), transparent 45%), linear-gradient(180deg,#F3E5C4,#E3CC9B)', borderRadius: 2, boxShadow: 'inset 0 0 0 1px rgba(42,26,14,.28), inset 0 0 28px rgba(120,72,30,.38), 0 18px 30px -14px rgba(0,0,0,.55)', color: '#2A1A0E' },
+      kicker: () => 'WANTED', kickerStyle: { fontFamily: RYE, fontSize: 28, lineHeight: 1, letterSpacing: '.06em', color: '#2A1A0E' },
+      well: { flex: 1, minHeight: 0, width: '100%', position: 'relative', overflow: 'hidden', border: '2px solid #2A1A0E', background: '#E9D8B4' },
+      imgFn: img => ({ width: '100%', height: '100%', backgroundImage: `url(${img})`, backgroundSize: 'cover', backgroundPosition: '50% 20%', backgroundRepeat: 'no-repeat', filter: 'sepia(.28) contrast(1.06) saturate(.9)', mixBlendMode: 'multiply' }),
+      ph: { width: '100%', height: '100%', boxSizing: 'border-box', padding: '8px 6px', overflow: 'hidden', display: 'flex', flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: ZEN, fontSize: 26, letterSpacing: '.12em', color: '#2A1A0E', background: 'radial-gradient(ellipse at 50% 55%, rgba(42,26,14,.18), transparent 65%), repeating-linear-gradient(90deg, rgba(42,26,14,.05) 0 1px, transparent 1px 6px), #E9D8B4' },
+      phText: ch => ch.jp, phCaption: 'NO PORTRAIT', phCap: { fontFamily: MONO, fontSize: 9, letterSpacing: '.24em', color: '#5E4630', writingMode: 'vertical-rl', whiteSpace: 'nowrap', wordBreak: 'keep-all' },
+      phTextFn: (ch, sm) => ({ writingMode: 'vertical-rl', textOrientation: 'upright', whiteSpace: 'nowrap', lineHeight: 1, maxHeight: '100%', overflow: 'hidden', fontSize: sm ? 18 : 26 }),
+      stamp: ch => ch.status === 'Deceased' ? 'DECEASED' : '', stampStyle: { position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%) rotate(-14deg)', border: '3px solid #B3261E', color: '#B3261E', fontFamily: RYE, fontSize: 20, padding: '2px 10px', letterSpacing: '.06em', mixBlendMode: 'multiply', opacity: .9, whiteSpace: 'nowrap', pointerEvents: 'none' },
+      name: { fontFamily: RYE, fontSize: 15, lineHeight: 1.1, textTransform: 'uppercase' }, meta: { fontFamily: RYE, fontSize: 14, color: '#2A1A0E' }, extra: { fontFamily: ZEN, fontSize: 12, color: '#5E4630' },
+      holo: { ...HOLO, mixBlendMode: 'soft-light', background: 'radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,226,160,.95) 0%, rgba(255,200,120,.4) 25%, transparent 55%)' }
+    },
+    motion: { name: 'Posted', spec: 'translateY −48px + rotate ±6–9° (pivot top-center) → rest rotate ±0.6–1.2° · 820ms · cubic-bezier(.34,1.9,.5,1) · stagger 85ms · scatter [1,3,0,5,2,4]', portal: 'Tide: a wavy polygon edge rises from the bottom, crests rolling as it climbs. Gold ring on the planet.', portalKind: 'tide · 950ms', dur: 820, ease: 'cubic-bezier(.34,1.9,.5,1)', stagger: 85, order: [1, 3, 0, 5, 2, 4], origin: '50% 0%', hidden: i => `translateY(-48px) rotate(${[-9, 7, -6, 8, -7, 6][i % 6]}deg)`, rest: i => `rotate(${[-1.2, .8, -.6, 1, -.9, .7][i % 6]}deg)`, clip: 'tide', clipDur: 950, clipEase: 'cubic-bezier(.45,0,.2,1)' },
+    particle: { shape: 'gold coins + paper', colors: ['#D9A441', '#B3261E', '#F2E6C9', '#1F6F78'], style: { width: 18, height: 18, borderRadius: '50%', boxShadow: 'inset 0 0 0 2px rgba(42,26,14,.5)' } },
+    stats: '21 of 690 collected · bounties in Berries · onepieceapi.com',
+    typeSpec: 'Rye for WANTED, names and bounties. Zen Antique for the Japanese name. Body text stays Manrope.',
+    chars: [
+      { name: 'Monkey D. Luffy', jp: 'モンキー・D・ルフィ', meta: '฿ 3,000,000,000 —', extra: 'モンキー・D・ルフィ', imgProp: 'opLuffyImage', status: 'Alive' },
+      { name: 'Roronoa Zoro', jp: 'ロロノア・ゾロ', meta: '฿ 1,111,000,000 —', extra: 'ロロノア・ゾロ', imgProp: 'opZoroImage', status: 'Alive' },
+      { name: 'Nico Robin', jp: 'ニコ・ロビン', meta: '฿ 930,000,000 —', extra: 'ニコ・ロビン', imgProp: 'opRobinMangaImage', status: 'Alive' },
+      { name: 'Portgas D. Ace', jp: 'ポートガス・D・エース', meta: '฿ 550,000,000 —', extra: 'ポートガス・D・エース', status: 'Deceased' },
+      { name: 'Nami', jp: 'ナミ', meta: '฿ 366,000,000 —', extra: 'ナミ', status: 'Alive' },
+      { name: 'Pandora', jp: 'パンドラ', meta: 'No bounty on record', extra: 'パンドラ', status: 'Alive' }
+    ], altPrefix: 'Portrait of '
+  },
+  rickmorty: {
+    id: 'rickmorty', name: 'Rick and Morty', api: 'Rick and Morty API', collected: 12, total: 826, size: 72, ring: '#97CE4C',
+    orbit: { rx: 470, ry: 150, phase: 0.5 + Math.PI / 2 },
+    color: { primary: '#97CE4C', secondary: '#00B5CC', accent: '#F0E14A', bg: '#04100D', surface: '#0C1F19', ink: '#EAFFD0', inkMuted: '#9DBF8A', onPrimary: '#04100D' },
+    type: { display: "'Rubik Wet Paint', cursive", label: 'Rubik Wet Paint', transform: 'none', tracking: '0', weight: 400 },
+    backdrop: 'radial-gradient(circle at 76% 28%, rgba(151,206,76,.38), transparent 38%), radial-gradient(circle at 16% 84%, rgba(0,181,204,.26), transparent 42%), repeating-radial-gradient(circle at 76% 28%, rgba(151,206,76,.07) 0 2px, transparent 2px 26px), #04100D',
+    sphere: 'repeating-conic-gradient(from 10deg at 62% 58%, rgba(4,16,13,0) 0 16deg, rgba(4,16,13,.22) 16deg 26deg), radial-gradient(circle at 30% 30%, #F0FFC4 0%, #97CE4C 26%, #1F8A64 60%, #063326 86%, #021510 100%)', glow: 'rgba(151,206,76,.45)',
+    emblem: { box: { width: 34, height: 34, borderRadius: '50%', background: 'conic-gradient(from 20deg,#97CE4C,#00B5CC,#EAFFD0,#97CE4C,#1F7A5A,#97CE4C)', boxShadow: '0 0 18px rgba(151,206,76,.6)', display: 'grid', placeItems: 'center', flex: 'none' }, inner: { width: 14, height: 14, borderRadius: '50%', background: 'radial-gradient(circle,#EAFFD0,#97CE4C)' }, text: '' },
+    card: {
+      box: { ...BOX, background: 'linear-gradient(180deg,#0E2620,#081712)', border: '2px solid #97CE4C', borderRadius: '28px 10px 28px 10px', boxShadow: '0 0 0 1px rgba(151,206,76,.2), 0 0 28px rgba(151,206,76,.28)', color: '#EAFFD0' },
+      well: { flex: 1, minHeight: 0, position: 'relative', borderRadius: '22px 6px 22px 6px', overflow: 'hidden', border: '1px solid rgba(151,206,76,.5)', background: '#0C1F19' },
+      img: { width: '100%', height: '100%', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' },
+      name: { fontFamily: SANS, fontWeight: 800, fontSize: 16, lineHeight: 1.1 }, meta: { fontFamily: MONO, fontSize: 11, color: '#9DBF8A' },
+      holo: { ...HOLO, mixBlendMode: 'screen', background: 'radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(151,206,76,.5) 0%, rgba(0,181,204,.18) 30%, transparent 55%)' }
+    },
+    motion: { dur: 700, ease: 'cubic-bezier(.22,1.5,.36,1)', stagger: 55, order: [2, 0, 4, 1, 5, 3], hidden: () => 'scale(.15) rotate(-30deg)', filterFrom: 'blur(10px)', clip: 'circle' },
+    stats: '12 of 826 collected · portraits from the Rick and Morty API',
+    chars: [
+      { name: 'Rick Sanchez', meta: 'Human · Alive', img: RM + '1.jpeg' }, { name: 'Morty Smith', meta: 'Human · Alive', img: RM + '2.jpeg' },
+      { name: 'Summer Smith', meta: 'Human · Alive', img: RM + '3.jpeg' }, { name: 'Beth Smith', meta: 'Human · Alive', img: RM + '4.jpeg' },
+      { name: 'Jerry Smith', meta: 'Human · Alive', img: RM + '5.jpeg' }, { name: 'Mr. Meeseeks', meta: 'Humanoid · Unknown', img: RM + '242.jpeg' }
+    ], altPrefix: 'Portrait of '
+  },
+  starwars: {
+    id: 'starwars', name: 'Star Wars', api: 'akabab/starwars-api', collected: 9, total: 87, size: 68, ring: CY_,
+    orbit: { rx: 600, ry: 195, phase: 0.5 + 3 * Math.PI / 2 },
+    color: { primary: CY_, secondary: '#E8C25A', accent: '#FF4A3D', bg: '#03060A', surface: '#0A1420', ink: '#E6F4FF', inkMuted: '#8FA9BF', onPrimary: '#03060A' },
+    type: { display: MICH, label: 'Michroma', transform: 'uppercase', tracking: '0.14em', weight: 400, scale: 0.56 },
+    titleFx: { transform: 'perspective(700px) rotateX(16deg)', transformOrigin: '0% 100%', color: '#E8C25A' },
+    backdrop: 'radial-gradient(circle at 1px 1px, rgba(230,244,255,.55) .6px, transparent 1.1px) 0 0/37px 41px, radial-gradient(circle at 1px 1px, rgba(230,244,255,.35) .5px, transparent 1px) 13px 17px/53px 59px, linear-gradient(rgba(89,200,255,.07) 1px, transparent 1px) 0 0/100% 48px, radial-gradient(ellipse at 50% 120%, rgba(89,200,255,.3), transparent 55%), radial-gradient(ellipse at 90% -10%, rgba(232,194,90,.14), transparent 50%), #03060A',
+    sphere: 'radial-gradient(circle at 70% 30%, rgba(255,240,210,.5) 0, transparent 20%), repeating-linear-gradient(-14deg, rgba(20,12,8,0) 0 9px, rgba(20,12,8,.16) 9px 13px), radial-gradient(circle at 32% 28%, #F4E3C1 0%, #C9A27A 30%, #7A5A44 60%, #2B1E18 88%, #0D0806 100%)', glow: 'rgba(89,200,255,.38)',
+    emblem: { box: { width: 34, height: 34, borderRadius: '50%', background: `repeating-radial-gradient(circle, ${CY_} 0 1.5px, transparent 1.5px 5px)`, boxShadow: '0 0 14px rgba(89,200,255,.7)', display: 'grid', placeItems: 'center', flex: 'none' }, inner: { width: 34, height: 2, background: '#E6F4FF', boxShadow: `0 0 6px ${CY_}` }, text: '' },
+    card: {
+      tokens: [['frame', 'HUD target: 16px cyan corner brackets, 1px hairline'], ['radius', '3px'], ['well', 'cover, 50% 18% · baked 1px scanlines · projector glow behind transparent PNGs'], ['empty', 'reticle: crosshair + range rings + initials'], ['hover', 'scanline sweep (screen)']],
+      box: { ...BOX, background: `${SW_CORNERS}, linear-gradient(180deg, #0B1726 0%, #04080D 100%)`, border: '1px solid rgba(89,200,255,.18)', borderRadius: 3, boxShadow: '0 24px 50px -24px rgba(89,200,255,.45)', color: '#E6F4FF' },
+      kicker: ch => `HOLO-ID ${String(ch.id).padStart(3, '0')}`, kickerStyle: { fontFamily: MONO, fontSize: 10, letterSpacing: '.22em', color: CY_ },
+      well: { flex: 1, minHeight: 0, position: 'relative', overflow: 'hidden', borderRadius: 2, background: 'radial-gradient(ellipse at 50% 115%, rgba(89,200,255,.5), transparent 60%), #06101A', boxShadow: 'inset 0 0 0 1px rgba(89,200,255,.25)' },
+      imgFn: img => ({ width: '100%', height: '100%', backgroundImage: `repeating-linear-gradient(0deg, rgba(3,6,10,.22) 0 1px, transparent 1px 3px), url(${img})`, backgroundSize: 'auto, cover', backgroundPosition: '0 0, 50% 18%', backgroundRepeat: 'repeat, no-repeat' }),
+      ph: { width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, fontFamily: MICH, fontSize: 28, color: CY_, textShadow: '0 0 12px rgba(89,200,255,.8)', background: 'linear-gradient(rgba(89,200,255,.35),rgba(89,200,255,.35)) center/1px 100% no-repeat, linear-gradient(rgba(89,200,255,.35),rgba(89,200,255,.35)) center/100% 1px no-repeat, repeating-radial-gradient(circle at center, transparent 0 22px, rgba(89,200,255,.22) 22px 23px), repeating-linear-gradient(0deg, rgba(89,200,255,.06) 0 1px, transparent 1px 3px), #06101A' },
+      phCaption: 'NO HOLORECORD', phCap: { fontFamily: MONO, fontSize: 9, letterSpacing: '.22em', color: '#8FA9BF', textShadow: 'none', background: '#06101A', padding: '2px 6px' },
+      name: { fontFamily: MICH, fontSize: 12, lineHeight: 1.3, textTransform: 'uppercase', letterSpacing: '.06em' }, meta: { fontFamily: MONO, fontSize: 11, color: '#8FA9BF', textTransform: 'uppercase', letterSpacing: '.06em' },
+      holo: { ...SW_SCAN, animation: 'swScan 2.2s linear infinite' }, holoReduced: SW_SCAN
+    },
+    motion: { name: 'Holo materialise', spec: 'scaleY .03 + scaleX 1.08 + brightness(2.6) blur(3px) → none · 560ms · cubic-bezier(.16,1,.3,1) · stagger 70ms · center-out', portal: 'Slit: a cyan beam draws across at the planet\'s height, then the backdrop opens vertically from that line.', portalKind: 'slit · 750ms', dur: 560, ease: 'cubic-bezier(.16,1,.3,1)', stagger: 70, seq: (i, n) => Math.abs(i - (n - 1) / 2), hidden: () => 'scaleY(.03) scaleX(1.08)', filterFrom: 'brightness(2.6) blur(3px)', clip: 'slit' },
+    particle: { shape: 'hyperspace streaks', colors: [CY_, '#E6F4FF', '#E8C25A', '#FF4A3D'], style: { width: 30, height: 3, borderRadius: 2, boxShadow: '0 0 8px currentColor' } },
+    stats: '9 of 87 collected · 22 records without an image · akabab/starwars-api',
+    typeSpec: 'Michroma, uppercase, +0.14em. The world title gets a slight crawl tilt in gold. Names on cards use 12px, +0.06em.',
+    chars: [
+      { id: 1, name: 'Luke Skywalker', meta: 'Human · Tatooine', img: SWI + '2/20/LukeTLJ.jpg' },
+      { id: 2, name: 'C-3PO', meta: 'Droid · Tatooine', img: SWI + '3/3f/C-3PO_TLJ_Card_Trader_Award_Card.png' },
+      { id: 4, name: 'Darth Vader', meta: 'Human · Tatooine', img: 'https://vignette.wikia.nocookie.net/fr.starwars/images/3/32/Dark_Vador.jpg' },
+      { id: 3, name: 'R2-D2', meta: 'Droid · Naboo', img: SWI + 'e/eb/ArtooTFA2-Fathead.png' },
+      { id: 5, name: 'Leia Organa', meta: 'Human · Alderaan', img: SWI + 'f/fc/Leia_Organa_TLJ.png' },
+      { id: 9, name: 'Biggs Darklighter', meta: 'Human · Tatooine', img: '' }
+    ], altPrefix: 'Photo of '
+  }
+};
+const LIVE = ['pokemon', 'onepiece', 'rickmorty', 'starwars'];
+const SHEETS = ['starwars', 'onepiece'];
+const SIGNALS = [{ id: 'ghibli', name: 'Studio Ghibli', phase: 1.2 }, { id: 'harrypotter', name: 'Harry Potter', phase: 3.3 }, { id: 'digimon', name: 'Digimon', phase: 5.4 }];
+const SIG_ORBIT = { rx: 690, ry: 250 };
+const STATES = {
+  starwars: [{ ref: 0, label: 'Photo with background (Luke). Cover crop, weighted to the top.' }, { ref: 3, label: 'Transparent PNG (R2-D2). Floats on the projector glow.' }, { ref: 5, label: 'No image (Biggs, simulated). Reticle with initials. About 25% of records.' }],
+  onepiece: [{ ref: 0, label: 'Anime screenshot, colour (Luffy). Paste an image_url in Tweaks.' }, { ref: 2, label: 'Manga panel, B&W (Robin). Multiply turns the white paper to parchment. Paste a URL in Tweaks.' }, { ref: 5, label: 'No image (Pandora). The kana name becomes the portrait.' }]
+};
+function sphereStyle(t, s) { return { position: 'absolute', inset: 0, borderRadius: '50%', background: t.sphere, boxShadow: `inset ${-s * .16}px ${-s * .2}px ${s * .35}px rgba(0,0,0,.65), 0 0 ${s * .8}px ${t.glow}` }; }
+function titleStyle(t, size) { return { margin: 0, fontFamily: t.type.display, fontSize: Math.round(size * (t.type.scale || 1)), lineHeight: .95, fontWeight: t.type.weight, textTransform: t.type.transform, letterSpacing: t.type.tracking, color: t.color.ink }; }
+function makeStars(n, w, h, seed) { const r = rng(seed); return Array.from({ length: n }, () => { const big = r() > .93; const s = big ? 2.2 : r() * 1.4 + .5; return { style: { position: 'absolute', left: r() * w, top: r() * h, width: s, height: s, borderRadius: '50%', background: '#F2EFE8', opacity: big ? .9 : r() * .55 + .15, boxShadow: big ? '0 0 6px rgba(242,239,232,.8)' : 'none' } }; }); }
+const STARS = makeStars(190, 1500, 960, 7);
+const MSTARS = makeStars(70, 390, 844, 3);
+
+class Component extends DCLogic {
+  state = { hover: null, travel: null, phase: 'idle', origin: { x: CX, y: CY }, sheetOn: {}, mFocus: 0, mSwap: false, mPhase: 'idle' };
+  t = 0; speed = 1; last = 0; mx = 0; my = 0; px = 0; py = 0; pos = {}; hs = {}; timers = [];
+
+  reduce() { return !!this.props.reducedMotion || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  componentDidMount() {
+    this.tick(performance.now());
+    this.fitSoon(); if (document.fonts) document.fonts.ready.then(() => this.fitSoon());
+    this.later(1600, () => this.fitSoon());
+    this.later(400, () => this.setState({ sheetOn: { starwars: true, onepiece: true } }));
+  }
+  componentDidUpdate() { this.fitSoon(); }
+  fitSoon() { cancelAnimationFrame(this.fitRaf); this.fitRaf = requestAnimationFrame(() => this.fitKana()); }
+  fitKana() {
+    document.querySelectorAll('[data-fit]').forEach(el => {
+      if (!el.offsetParent) return;
+      let fs = parseFloat(el.dataset.base || getComputedStyle(el).fontSize); el.dataset.base = fs;
+      el.style.fontSize = fs + 'px';
+      while (fs > 9 && el.scrollHeight > el.clientHeight + 1) { fs -= 1; el.style.fontSize = fs + 'px'; }
+    });
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); this.timers.forEach(clearTimeout); }
+  later(ms, fn) { this.timers.push(setTimeout(fn, ms)); }
+
+  tick = now => {
+    const dt = Math.min(0.05, (now - (this.last || now)) / 1000); this.last = now;
+    const reduce = this.reduce();
+    const target = reduce || this.state.phase !== 'idle' ? 0 : (this.state.hover ? 0.08 : 1) * (this.props.orbitSpeed ?? 1);
+    this.speed += (target - this.speed) * Math.min(1, dt * 4);
+    this.t += dt * this.speed;
+    if (!reduce) { this.px += (this.mx - this.px) * 0.05; this.py += (this.my - this.py) * 0.05; }
+    if (this.starEl) this.starEl.style.transform = `translate(${this.px * -12}px, ${this.py * -12}px)`;
+    if (this.mapEl) {
+      const P = [];
+      this.mapEl.querySelectorAll('[data-planet]').forEach(el => { try {
+        const id = el.getAttribute('data-planet'); const th = THEMES[id]; const sig = SIGNALS.find(s => s.id === id);
+        const o = th ? th.orbit : { ...SIG_ORBIT, phase: sig ? sig.phase : 0 };
+        const a = o.phase + this.t * TAU / (th ? PERIOD : SIG_PERIOD);
+        const x = CX + Math.cos(a) * o.rx, y = CY + Math.sin(a) * o.ry, d = Math.sin(a);
+        const goal = this.state.hover === id && !reduce ? 1.12 : 1;
+        this.hs[id] = (this.hs[id] ?? 1) + (goal - (this.hs[id] ?? 1)) * Math.min(1, dt * 10);
+        const s = (0.72 + 0.38 * (d + 1) / 2) * this.hs[id];
+        P.push({ el, id, live: !!th, x, y, d, s, r: el.offsetWidth * s / 2 });
+        this.pos[id] = { x, y };
+      } catch (err) { } });
+      P.forEach(p => { try {
+        const el = p.el, hov = this.state.hover === p.id;
+        el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) scale(${p.s})`;
+        el.style.zIndex = hov ? 40 : p.d > 0 ? 30 : 5;
+        if (el.firstElementChild) el.firstElementChild.style.filter = p.d > 0 ? 'none' : `brightness(${0.5 + 0.5 * (p.d + 1)})`;
+        const lab = el.querySelector('[data-label]'); if (!lab) return;
+        const W = p.live ? 200 : 170, H = p.live ? 96 : 40, gap = 24;
+        let side = p.x >= CX ? 'right' : 'left';
+        if (side === 'right' && p.x + p.r + gap + W > 1440) side = 'left';
+        if (side === 'left' && p.x - p.r - gap - W < 0) side = 'right';
+        const x0 = side === 'right' ? p.x + p.r + gap : p.x - p.r - gap - W, y0 = p.y - H / 2;
+        const coreHit = x0 < CX + 260 && x0 + W > CX - 260 && y0 < CY + 78 && y0 + H > CY - 78;
+        const planetHit = P.some(q => q !== p && q.live && q.x + q.r > x0 && q.x - q.r < x0 + W && q.y + q.r > y0 && q.y - q.r < y0 + H);
+        lab.style.visibility = (coreHit || planetHit) && !hov ? 'hidden' : 'visible';
+        const off = (el.offsetWidth + gap) + 'px';
+        lab.style.left = side === 'right' ? off : 'auto'; lab.style.right = side === 'left' ? off : 'auto';
+        lab.style.textAlign = side === 'left' ? 'right' : 'left'; lab.style.alignItems = side === 'left' ? 'flex-end' : 'flex-start';
+      } catch (err) { } });
+    }
+    this.raf = requestAnimationFrame(this.tick);
+  };
+
+  travel(id) {
+    if (!THEMES[id] || this.state.phase !== 'idle') return;
+    const p = this.pos[id] || { x: CX, y: CY };
+    this.setState({ travel: id, phase: 'zoom', origin: p, hover: null });
+    const r = this.reduce(), dur = THEMES[id].motion.clipDur || 750;
+    this.later(r ? 20 : 380, () => this.setState({ phase: 'open' }));
+    this.later(r ? 260 : 300 + dur, () => this.setState({ phase: 'arrived' }));
+  }
+  back() { this.setState({ phase: 'closing' }); this.later(this.reduce() ? 260 : 720, () => this.setState({ phase: 'idle' })); }
+  mTravel() {
+    if (this.state.mPhase !== 'idle') return;
+    const r = this.reduce(), dur = THEMES[LIVE[this.state.mFocus]].motion.clipDur || 750;
+    this.setState({ mPhase: 'zoom' });
+    this.later(r ? 20 : 320, () => this.setState({ mPhase: 'open' }));
+    this.later(r ? 260 : 200 + dur, () => this.setState({ mPhase: 'arrived' }));
+  }
+  mBack() { this.setState({ mPhase: 'closing' }); this.later(this.reduce() ? 260 : 700, () => this.setState({ mPhase: 'idle' })); }
+  mGo(i) {
+    const n = (i + LIVE.length) % LIVE.length;
+    if (n === this.state.mFocus) return;
+    if (this.reduce()) return this.setState({ mFocus: n });
+    this.setState({ mSwap: true });
+    this.later(170, () => this.setState({ mFocus: n, mSwap: false }));
+  }
+
+  tiltMove = e => {
+    const el = e.currentTarget, r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    if (!this.reduce()) el.style.transform = `perspective(700px) rotateX(${(0.5 - y) * 16}deg) rotateY(${(x - 0.5) * 20}deg) scale(1.03)`;
+    el.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); el.style.setProperty('--my', (y * 100).toFixed(1) + '%'); el.style.setProperty('--h', '1');
+  };
+  tiltLeave = e => { const el = e.currentTarget; el.style.transition = 'transform 400ms cubic-bezier(.2,.8,.2,1)'; el.style.transform = 'none'; el.style.setProperty('--h', '0'); setTimeout(() => { el.style.transition = ''; }, 420); };
+
+  cards(t, entered, reduce, n, sm, list) {
+    const m = t.motion, C = t.card, src = (list || t.chars).slice(0, n), N = src.length;
+    const sc = (s, f) => s && s.fontSize ? { ...s, fontSize: Math.max(9, Math.round(s.fontSize * f)) } : s;
+    return src.map((ch, i) => {
+      const seq = m.seq ? m.seq(i, N) : (m.order ? (m.order[i] ?? i) : i);
+      const d = Math.round(seq * m.stagger), rest = m.rest ? m.rest(i) : 'none';
+      let outer = { height: '100%', minHeight: 0, transformOrigin: m.origin || '50% 60%' };
+      if (!entered) outer = { ...outer, opacity: 0, transform: reduce ? rest : m.hidden(i), filter: !reduce && m.filterFrom ? m.filterFrom : 'none', transition: 'none' };
+      else outer = { ...outer, opacity: 1, transform: rest, filter: 'none', transition: reduce ? `opacity 220ms linear ${i * 30}ms` : `transform ${m.dur}ms ${m.ease} ${d}ms, opacity 160ms linear ${d}ms, filter ${Math.round(m.dur * .8)}ms ease-out ${d}ms` };
+      const img = ch.imgProp ? (this.props[ch.imgProp] || '') : (ch.img || '');
+      const stamp = C.stamp ? C.stamp(ch) : '';
+      return {
+        outer, tilt: TILT, card: C.box, imgWrap: C.well, hasImg: !!img, noImg: !img,
+        alt: img ? t.altPrefix + ch.name : `No image available for ${ch.name}`,
+        imgStyle: img ? (C.imgFn ? C.imgFn(img) : { ...C.img, backgroundImage: `url(${img})` }) : {},
+        ph: sc(C.ph || {}, sm ? .6 : 1), phText: C.phText ? C.phText(ch) : ch.name.split(/[\s-]/).map(w => w[0]).join('').slice(0, 2),
+        phTextStyle: C.phTextFn ? C.phTextFn(ch, sm) : {}, phCaption: sm ? '' : (C.phCaption || ''), phCapStyle: C.phCap && !sm ? C.phCap : NONE,
+        kicker: C.kicker ? C.kicker(ch, i) : '', kickerStyle: C.kickerStyle ? sc(C.kickerStyle, sm ? .6 : 1) : NONE,
+        stamp, stampStyle: stamp ? sc(C.stampStyle, sm ? .6 : 1) : NONE,
+        name: ch.name, nameStyle: sc(C.name, sm ? .75 : 1), meta: ch.meta, metaStyle: sm ? NONE : C.meta,
+        extra: ch.extra || '', extraStyle: sm || !ch.extra || !C.extra ? NONE : C.extra,
+        holo: reduce && C.holoReduced ? C.holoReduced : (C.holo || NONE), onMove: this.tiltMove, onLeave: this.tiltLeave
+      };
+    });
+  }
+
+  portal(phase, o, t, reduce, dims) {
+    const trav = phase === 'zoom' || phase === 'open' || phase === 'arrived';
+    const open = phase === 'open' || phase === 'arrived';
+    const kind = t.motion.clip, maxR = Math.hypot(dims.w, dims.h) + 100;
+    const wave = (Y, flip) => Array.from({ length: 9 }, (_, k) => `${k * 12.5}% ${Y + ((k % 2) ^ flip ? -4 : 4)}%`).join(', ');
+    const clip = op => kind === 'slit' ? (op ? 'inset(0px 0px 0px 0px)' : `inset(${o.y}px 0px ${dims.h - o.y}px 0px)`)
+      : kind === 'tide' ? (op ? `polygon(${wave(-12, 1)}, 100% 116%, 0% 116%)` : `polygon(${wave(112, 0)}, 100% 116%, 0% 116%)`)
+      : `circle(${op ? maxR : 0}px at ${o.x}px ${o.y}px)`;
+    const dur = t.motion.clipDur || 750, ease = t.motion.clipEase || 'cubic-bezier(.7,0,.15,1)';
+    const overlay = { position: 'absolute', inset: 0, zIndex: 100, background: t.backdrop, color: t.color.ink, overflow: 'hidden', visibility: phase === 'idle' ? 'hidden' : 'visible', pointerEvents: open ? 'auto' : 'none' };
+    if (reduce) Object.assign(overlay, { opacity: open ? 1 : 0, transition: 'opacity 250ms ease' });
+    else Object.assign(overlay, { clipPath: clip(open), WebkitClipPath: clip(open), transition: open ? `clip-path ${dur}ms ${ease}, -webkit-clip-path ${dur}ms ${ease}` : 'clip-path 650ms cubic-bezier(.5,0,.2,1), -webkit-clip-path 650ms cubic-bezier(.5,0,.2,1)' });
+    const map = { position: 'absolute', inset: 0, transformOrigin: `${o.x}px ${o.y}px` };
+    if (reduce) Object.assign(map, { opacity: trav ? .3 : 1, transition: 'opacity 250ms ease' });
+    else Object.assign(map, trav
+      ? { transform: 'scale(2.6)', filter: 'blur(8px)', opacity: .15, transition: 'transform 1000ms cubic-bezier(.6,0,.35,1), filter 900ms ease-in, opacity 900ms ease-in' }
+      : { transform: 'scale(1)', filter: 'blur(0px)', opacity: 1, transition: 'transform 700ms cubic-bezier(.2,.8,.2,1), filter 600ms ease-out, opacity 600ms ease-out' });
+    let ring;
+    if (kind === 'slit') {
+      ring = { position: 'absolute', left: 0, top: o.y - 1, width: dims.w, height: 2, background: t.ring, boxShadow: `0 0 24px ${t.ring}, 0 0 4px #FFFFFF`, zIndex: 90, pointerEvents: 'none', transformOrigin: `${o.x}px 50%` };
+      if (reduce || phase === 'idle' || phase === 'closing' || phase === 'arrived') Object.assign(ring, { opacity: 0, transform: 'scaleX(0)', transition: 'none' });
+      else if (phase === 'zoom') Object.assign(ring, { opacity: 1, transform: 'scaleX(1)', transition: 'transform 380ms cubic-bezier(.2,.8,.2,1)' });
+      else Object.assign(ring, { opacity: 0, transform: 'scaleX(1) scaleY(30)', transition: 'transform 700ms cubic-bezier(.3,.6,.2,1), opacity 700ms ease-in' });
+    } else {
+      ring = { position: 'absolute', left: o.x - 30, top: o.y - 30, width: 60, height: 60, borderRadius: '50%', border: `2px solid ${t.ring}`, boxShadow: `0 0 40px ${t.ring}, inset 0 0 24px ${t.ring}`, zIndex: 90, pointerEvents: 'none' };
+      if (reduce || phase === 'idle' || phase === 'closing' || phase === 'arrived') Object.assign(ring, { opacity: 0, transform: 'scale(0)', transition: 'none' });
+      else if (phase === 'zoom') Object.assign(ring, { opacity: 1, transform: 'scale(1.4)', transition: 'transform 380ms cubic-bezier(.2,.8,.2,1), opacity 200ms ease' });
+      else Object.assign(ring, { opacity: 0, transform: 'scale(34)', transition: 'transform 900ms cubic-bezier(.3,.6,.2,1), opacity 900ms ease-in' });
+    }
+    const content = phase === 'arrived'
+      ? { position: 'absolute', inset: 0, opacity: 1, transform: 'none', transition: 'opacity 400ms ease, transform 600ms cubic-bezier(.2,.8,.2,1)' }
+      : { position: 'absolute', inset: 0, opacity: 0, transform: 'translateY(16px)', transition: 'opacity 150ms ease' };
+    return { overlay, map, ring, content };
+  }
+
+  arrival(t, size) {
+    return { name: t.name, api: t.api, emblem: t.emblem, stats: t.stats, titleStyle: { ...titleStyle(t, size), ...(t.titleFx || {}) }, mutedStyle: { fontFamily: MONO, fontSize: 13, color: t.color.inkMuted, letterSpacing: '.04em' } };
+  }
+
+  renderVals() {
+    const reduce = this.reduce();
+    const { hover, phase, origin, sheetOn, mFocus, mSwap, mPhase } = this.state;
+    const showSignals = this.props.showSignals ?? true;
+    const planets = LIVE.map(id => {
+      const t = THEMES[id], s = t.size, box = s + 28, c = box / 2, r = s / 2 + 8, circ = TAU * r, pct = t.collected / t.total;
+      const on = hover === id;
+      return {
+        id, live: true, role: 'button', tab: '0', name: t.name,
+        aria: `${t.name}: ${t.collected} of ${fmt(t.total)} collected. Enter universe.`,
+        wrap: { position: 'absolute', left: 0, top: 0, width: s, height: s, cursor: 'pointer', outline: 'none', willChange: 'transform', borderRadius: '50%' },
+        sphere: sphereStyle(t, s), box, vb: `0 0 ${box} ${box}`, c, r, ringColor: t.ring, dash: `${Math.max(0.001, circ * pct)} ${circ}`, rot: `rotate(-90 ${c} ${c})`,
+        labelStyle: { position: 'absolute', left: s + 24, top: '50%', transform: 'translateY(-50%)', whiteSpace: 'nowrap', pointerEvents: 'none', display: 'flex', flexDirection: 'column', gap: 4 },
+        count: `${t.collected} / ${fmt(t.total)}`, sub: 'collected',
+        cta: 'Enter universe →', ctaStyle: { fontFamily: MONO, fontSize: 12, color: t.ring, opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(-4px)', transition: 'opacity 160ms ease, transform 160ms ease', marginTop: 4 },
+        onEnter: () => this.setState({ hover: id }), onLeave: () => this.setState(st => st.hover === id ? { hover: null } : null),
+        onClick: () => this.travel(id), onKey: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.travel(id); } }
+      };
+    });
+    if (showSignals) SIGNALS.forEach(sg => {
+      const on = hover === sg.id;
+      planets.push({
+        id: sg.id, live: false, role: 'img', tab: '-1', name: sg.name, aria: `${sg.name}: signal detected, coming soon`,
+        wrap: { position: 'absolute', left: 0, top: 0, width: 22, height: 22, cursor: 'default' },
+        sphere: { position: 'absolute', inset: 0, borderRadius: '50%', border: '1px dashed rgba(242,239,232,.45)', background: 'radial-gradient(circle, rgba(242,239,232,.18), transparent 70%)' },
+        labelStyle: { position: 'absolute', left: 46, top: '50%', transform: 'translateY(-50%)', whiteSpace: 'nowrap', pointerEvents: 'none', display: 'flex', flexDirection: 'column', gap: 4, opacity: on ? 1 : .6, transition: 'opacity 200ms' },
+        count: '', sub: on ? 'signal detected · coming soon' : '', cta: '', ctaStyle: NONE,
+        onEnter: () => this.setState({ hover: sg.id }), onLeave: () => this.setState(st => st.hover === sg.id ? { hover: null } : null), onClick: () => { }, onKey: () => { }
+      });
+    });
+    const tt = THEMES[this.state.travel || 'pokemon'];
+    const p = this.portal(phase, origin, tt, reduce, { w: 1440, h: 900 });
+
+    const mt = THEMES[LIVE[mFocus]];
+    const mcirc = TAU * 97, mpct = mt.collected / mt.total;
+    const order = ['ghibli', 'pokemon', 'onepiece', 'rickmorty', 'starwars', 'harrypotter', 'digimon'];
+    const fpos = 1 + mFocus;
+    const mItems = order.map((id, i) => {
+      const th = THEMES[id], s = th ? 40 : 14, deg = (i - fpos) * 24, a = deg * Math.PI / 180;
+      const x = 195 + 250 * Math.sin(a), y = 835 - 150 * Math.cos(a), f = i === fpos;
+      const base = th ? { ...sphereStyle(th, s), inset: 'auto' } : { borderRadius: '50%', border: '1px dashed rgba(242,239,232,.45)' };
+      return {
+        role: th ? 'button' : 'img', aria: th ? `Focus ${th.name}` : `${SIGNALS.find(z => z.id === id).name}, coming soon`,
+        onClick: th ? () => this.mGo(LIVE.indexOf(id)) : () => { },
+        style: { ...base, position: 'absolute', left: 0, top: 0, width: s, height: s, cursor: th ? 'pointer' : 'default', outline: f ? '2px solid #F2EFE8' : 'none', outlineOffset: 5, transform: `translate(${x - s / 2}px, ${y - s / 2}px) scale(${f ? 1.2 : 1})`, opacity: Math.abs(deg) > 80 ? 0 : 1, transition: reduce ? 'none' : 'transform 520ms cubic-bezier(.2,.8,.2,1), opacity 300ms ease' }
+      };
+    });
+    const mBig = {
+      wrap: { position: 'absolute', left: 110, top: 182, width: 170, height: 170, transform: mSwap ? 'scale(.6) translateY(30px)' : 'none', opacity: mSwap ? 0 : 1, transition: mSwap ? 'transform 170ms ease-in, opacity 170ms ease-in' : 'transform 520ms cubic-bezier(.34,1.56,.64,1), opacity 260ms ease' },
+      sphere: sphereStyle(mt, 170), ringColor: mt.ring, dash: `${Math.max(0.001, mcirc * mpct)} ${mcirc}`,
+      index: `World ${mFocus + 1} of ${LIVE.length}`, name: mt.name, nameStyle: { ...titleStyle(mt, 44), color: '#F2EFE8', opacity: mSwap ? 0 : 1, transition: 'opacity 200ms' },
+      count: `${mt.collected} / ${fmt(mt.total)} collected`
+    };
+    const mp = this.portal(mPhase, { x: 195, y: 267 }, mt, reduce, { w: 390, h: 844 });
+    mp.content = { ...mp.content, padding: '58px 20px 20px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 12 };
+
+    const sheets = SHEETS.map(id => {
+      const t = THEMES[id];
+      const swatches = Object.entries(t.color).map(([k, hex]) => ({ key: k, hex, style: { background: hex, color: ratio(hex, '#000000') > ratio(hex, '#FFFFFF') ? '#000' : '#FFF', height: 64, borderRadius: 8, padding: 8, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', fontFamily: MONO, fontSize: 10.5, boxShadow: 'inset 0 0 0 1px rgba(128,128,128,.25)' } }));
+      const cr = [['ink / bg', t.color.ink, t.color.bg], ['inkMuted / bg', t.color.inkMuted, t.color.bg], ['onPrimary / primary', t.color.onPrimary, t.color.primary]].map(([l, a, b]) => { const v = ratio(a, b); return { label: l, value: v.toFixed(1) + ':1', pass: v >= 7 ? 'AAA' : v >= 4.5 ? 'AA' : 'fail' }; });
+      const stateChars = STATES[id].map(s => t.chars[s.ref]);
+      return {
+        id, name: t.name, api: t.api, emblem: t.emblem, tag: 'new world',
+        sheetStyle: { background: t.backdrop, color: t.color.ink, borderRadius: 24, padding: 36, display: 'flex', flexDirection: 'column', gap: 32, border: '1px solid rgba(255,255,255,.08)', fontFamily: SANS },
+        titleStyle: { ...titleStyle(t, 96), ...(t.titleFx || {}) }, mutedMono: { fontFamily: MONO, fontSize: 11, letterSpacing: '.14em', color: t.color.inkMuted },
+        tagStyle: { fontFamily: MONO, fontSize: 11, letterSpacing: '.12em', textTransform: 'uppercase', padding: '5px 10px', borderRadius: 999, background: t.color.primary, color: t.color.onPrimary },
+        chipStyle: { whiteSpace: 'nowrap', fontFamily: MONO, fontSize: 11, padding: '6px 10px', borderRadius: 999, border: `1px solid ${t.color.inkMuted}`, color: t.color.ink },
+        swatches, contrasts: cr, fontLabel: t.type.label, sampleName: t.chars[0].name, typeSpec: t.typeSpec,
+        typeSample: { fontFamily: t.type.display, fontSize: Math.round(40 * (t.type.scale ? Math.min(1, t.type.scale * 1.4) : 1)), lineHeight: 1.05, textTransform: t.type.transform, letterSpacing: t.type.tracking, color: t.id === 'onepiece' ? t.color.primary : t.color.secondary },
+        altLabel: t.type.altLabel || '', altLabelStyle: t.type.alt ? { fontFamily: MONO, fontSize: 11, letterSpacing: '.14em', color: t.color.inkMuted } : NONE,
+        altSample: t.chars[0].jp || '', altSampleStyle: t.type.alt ? { fontFamily: t.type.alt, fontSize: 30, lineHeight: 1.1, color: t.color.ink } : NONE,
+        sampleList: this.cards(t, true, reduce, 1, false),
+        cardTokens: t.card.tokens.map(([k, v]) => ({ k, v })),
+        rowStyle: { display: 'flex', flexDirection: 'column', gap: 2, fontSize: 14, lineHeight: 1.45, paddingBottom: 8, borderBottom: `1px solid ${t.color.inkMuted}40` },
+        states: this.cards(t, true, reduce, 3, false, stateChars), stateLabels: STATES[id].map(s => ({ label: s.label })),
+        motionName: t.motion.name, motionSpec: t.motion.spec, specStyle: { fontFamily: MONO, fontSize: 12, lineHeight: 1.6, color: t.color.inkMuted },
+        buttonStyle: { minHeight: 36, padding: '0 16px', borderRadius: 999, border: 'none', background: t.color.primary, color: t.color.onPrimary, fontFamily: MONO, fontSize: 12, cursor: 'pointer' },
+        replay: () => { this.setState(st => ({ sheetOn: { ...st.sheetOn, [id]: false } })); this.later(60, () => this.setState(st => ({ sheetOn: { ...st.sheetOn, [id]: true } }))); },
+        minis: this.cards(t, !!sheetOn[id], reduce, 5, true),
+        portalName: t.motion.portal, portalKind: t.motion.portalKind, particleShape: t.particle.shape,
+        particles: t.particle.colors.map(c => ({ style: { ...t.particle.style, background: c, color: c } }))
+      };
+    });
+
+    return {
+      stars: STARS, mStars: MSTARS, planets, liveCount: LIVE.length, signalCount: SIGNALS.length,
+      totalCollected: LIVE.reduce((a, id) => a + THEMES[id].collected, 0),
+      mapRef: el => { this.mapEl = el; }, starRef: el => { this.starEl = el; },
+      hubMouse: e => { const r = e.currentTarget.getBoundingClientRect(); this.mx = ((e.clientX - r.left) / r.width) * 2 - 1; this.my = ((e.clientY - r.top) / r.height) * 2 - 1; },
+      portal: { ...p, content: { ...p.content, padding: '40px 72px', boxSizing: 'border-box' } },
+      arr: this.arrival(tt, 150), arrCards: this.cards(tt, phase === 'arrived', reduce, 6, false),
+      back: () => this.back(),
+      mBig, mItems, mPortal: mp, mArr: this.arrival(mt, 60), mCards: this.cards(mt, mPhase === 'arrived', reduce, 4, true),
+      mPrev: () => this.mGo(mFocus - 1), mNext: () => this.mGo(mFocus + 1), mEnter: () => this.mTravel(), mBack: () => this.mBack(),
+      mDown: e => { this.dx = e.clientX; }, mUp: e => { if (this.dx == null || mPhase !== 'idle') return; const d = e.clientX - this.dx; this.dx = null; if (Math.abs(d) > 40) this.mGo(mFocus + (d < 0 ? 1 : -1)); },
+      sheets
+    };
+  }
+}
+</script>
+</body>
+</html>

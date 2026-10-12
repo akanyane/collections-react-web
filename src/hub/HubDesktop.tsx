@@ -1,6 +1,11 @@
 import { useAnimationFrame } from "motion/react";
 import { type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
-import { SIGNAL_ORBIT, SIGNALS, UNIVERSES } from "../universes/registry";
+import {
+  SIGNAL_ORBIT,
+  SIGNALS,
+  UNIVERSES,
+  WORLD_PERIOD,
+} from "../universes/registry";
 import { formatCount, HUB, MONO, SERIF } from "../universes/shared";
 import { ProgressRing, sphereStyle } from "../universes/visuals";
 
@@ -13,8 +18,8 @@ const TAU = Math.PI * 2;
 interface Orbit {
   rx: number;
   ry: number;
-  rev: number;
   phase: number;
+  period: number;
 }
 
 interface HubDesktopProps {
@@ -27,11 +32,14 @@ interface HubDesktopProps {
 }
 
 const ORBITS: Record<string, Orbit> = Object.fromEntries([
-  ...UNIVERSES.map((u) => [u.theme.id, u.theme.planet.orbit]),
+  ...UNIVERSES.map((u) => [
+    u.theme.id,
+    { ...u.theme.planet.orbit, period: WORLD_PERIOD },
+  ]),
   ...SIGNALS.map((s) => [s.id, { ...SIGNAL_ORBIT, phase: s.phase }]),
 ]);
 
-const LABEL_GAP = 26;
+const LABEL_GAP = 24;
 const CORE_MARGIN = 16;
 
 interface Rect {
@@ -47,12 +55,27 @@ const overlaps = (a: Rect, b: Rect) =>
 interface Body {
   el: HTMLElement;
   size: number;
+  /** Live worlds block other labels; signals don't. */
+  live: boolean;
   shade: HTMLElement | null;
   label: HTMLElement | null;
   labelWidth: number;
   labelHeight: number;
   /** Last values written to the DOM, to skip redundant writes. */
   last: Record<string, string | undefined>;
+}
+
+type Side = "left" | "right";
+
+interface Placed {
+  id: string;
+  body: Body;
+  x: number;
+  y: number;
+  depth: number;
+  scale: number;
+  /** On-stage radius. */
+  r: number;
 }
 
 const write = (
@@ -72,6 +95,7 @@ const write = (
 
 const RINGS = [
   { left: 420, top: 375, width: 600, height: 190, alpha: 0.1, dashed: false },
+  { left: 335, top: 348, width: 770, height: 244, alpha: 0.09, dashed: false },
   { left: 250, top: 320, width: 940, height: 300, alpha: 0.08, dashed: false },
   { left: 120, top: 275, width: 1200, height: 390, alpha: 0.07, dashed: false },
   { left: 30, top: 220, width: 1380, height: 500, alpha: 0.07, dashed: true },
@@ -102,9 +126,10 @@ export const HubDesktop = ({
       : state.speed + (target - state.speed) * Math.min(1, dt * 4);
     state.t += dt * state.speed;
 
+    const placed: Placed[] = [];
     for (const [id, body] of bodies.current) {
       const orbit = ORBITS[id];
-      const angle = orbit.phase + state.t * orbit.rev * TAU * 6;
+      const angle = orbit.phase + (state.t * TAU) / orbit.period;
       const x = CX + Math.cos(angle) * orbit.rx;
       const y = CY + Math.sin(angle) * orbit.ry;
       const depth = Math.sin(angle);
@@ -113,7 +138,14 @@ export const HubDesktop = ({
       const current = state.scale[id] ?? 1;
       state.scale[id] = current + (goal - current) * Math.min(1, dt * 10);
       const scale = (0.72 + (0.38 * (depth + 1)) / 2) * state.scale[id];
+      placed.push({ id, body, x, y, depth, scale, r: (body.size * scale) / 2 });
+    }
 
+    // Labels never overlap: later bodies (signals come last) yield.
+    const shownLabels: Rect[] = [];
+    for (const p of placed) {
+      const { id, body, x, y, depth, scale } = p;
+      const hovered = hoverRef.current === id;
       // Only touch the DOM when something actually changed, so a frozen
       // orbit (paused, reduced motion) costs nothing per frame.
       write(
@@ -121,43 +153,73 @@ export const HubDesktop = ({
         "transform",
         `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${scale.toFixed(3)})`,
       );
-      write(body, "zIndex", depth > 0 ? "30" : "5");
+      write(body, "zIndex", hovered ? "40" : depth > 0 ? "30" : "5");
       // Behind the core, dim the sphere. An overlay's opacity is cheap to
       // change; a brightness() filter would repaint the planet every frame.
       if (body.shade) {
         const alpha = depth > 0 ? 0 : -0.5 * depth;
         write(body, "shade", alpha.toFixed(2), body.shade, "opacity");
       }
-      if (body.label) placeLabel(body, x, y, scale);
+      if (body.label) placeLabel(p, placed, shownLabels, hovered);
     }
   };
 
-  /** Puts the label on the planet's outer side, flips it when it would cover the core, hides it if both sides would. */
-  const placeLabel = (body: Body, x: number, y: number, scale: number) => {
-    const { size, labelWidth: w, labelHeight: h } = body;
-    const reach = (size / 2 + LABEL_GAP) * scale;
-    const y0 = y - (h * scale) / 2;
-    const y1 = y + (h * scale) / 2;
-    const left: Rect = { x0: x - reach - w * scale, x1: x - reach, y0, y1 };
-    const right: Rect = { x0: x + reach, x1: x + reach + w * scale, y0, y1 };
-    const fits = (r: Rect) =>
-      r.x0 >= 0 && r.x1 <= STAGE.width && !overlaps(r, core.current);
+  /**
+   * Puts the label on the planet's outer side (flipping at the stage edges or
+   * when that side is blocked) and hides it when it would cover the core text
+   * or another world. A hovered or focused world always shows its label.
+   */
+  const placeLabel = (
+    p: Placed,
+    placed: Placed[],
+    shownLabels: Rect[],
+    hovered: boolean,
+  ) => {
+    const { body, x, y, scale, r } = p;
+    const w = body.labelWidth * scale;
+    const h = body.labelHeight * scale;
+    const reach = r + LABEL_GAP * scale;
+    const y0 = y - h / 2;
+    const y1 = y + h / 2;
+    const rects = {
+      left: { x0: x - reach - w, x1: x - reach, y0, y1 },
+      right: { x0: x + reach, x1: x + reach + w, y0, y1 },
+    };
+    const onStage = (rect: Rect) => rect.x0 >= 0 && rect.x1 <= STAGE.width;
+    const clear = (rect: Rect) =>
+      !overlaps(rect, core.current) &&
+      !shownLabels.some((l) => overlaps(rect, l)) &&
+      !placed.some(
+        (q) =>
+          q !== p &&
+          q.body.live &&
+          overlaps(rect, {
+            x0: q.x - q.r,
+            x1: q.x + q.r,
+            y0: q.y - q.r,
+            y1: q.y + q.r,
+          }),
+      );
 
-    const preferLeft = x > 1180 || (x < CX && x > 260);
-    const [first, second] = preferLeft
-      ? (["left", "right"] as const)
-      : (["right", "left"] as const);
-    const rects = { left, right };
-    const side = fits(rects[first])
-      ? first
-      : fits(rects[second])
-        ? second
-        : "hidden";
+    const outer: Side = x >= CX ? "right" : "left";
+    const inner: Side = outer === "right" ? "left" : "right";
+    const [first, second] = onStage(rects[outer])
+      ? [outer, inner]
+      : [inner, outer];
+    const side =
+      onStage(rects[first]) && clear(rects[first])
+        ? first
+        : onStage(rects[second]) && clear(rects[second])
+          ? second
+          : hovered
+            ? first
+            : "hidden";
 
+    if (side !== "hidden") shownLabels.push(rects[side]);
     if (body.last.side === side) return;
     body.last.side = side;
     const label = body.label as HTMLElement;
-    const offset = `${size + LABEL_GAP}px`;
+    const offset = `${body.size + LABEL_GAP}px`;
     label.style.visibility = side === "hidden" ? "hidden" : "visible";
     if (side === "hidden") return;
     label.style.left = side === "left" ? "auto" : offset;
@@ -185,23 +247,25 @@ export const HubDesktop = ({
   }, [totals, collected, hover]);
   useAnimationFrame((_, delta) => step(delta));
 
-  const register = (id: string, size: number) => (el: HTMLElement | null) => {
-    if (!el) {
-      bodies.current.delete(id);
-      return;
-    }
-    const existing = bodies.current.get(id);
-    if (existing?.el === el) return;
-    bodies.current.set(id, {
-      el,
-      size,
-      shade: el.querySelector<HTMLElement>("[data-shade]"),
-      label: el.querySelector<HTMLElement>("[data-label]"),
-      labelWidth: 0,
-      labelHeight: 0,
-      last: {},
-    });
-  };
+  const register =
+    (id: string, size: number, live: boolean) => (el: HTMLElement | null) => {
+      if (!el) {
+        bodies.current.delete(id);
+        return;
+      }
+      const existing = bodies.current.get(id);
+      if (existing?.el === el) return;
+      bodies.current.set(id, {
+        el,
+        size,
+        live,
+        shade: el.querySelector<HTMLElement>("[data-shade]"),
+        label: el.querySelector<HTMLElement>("[data-label]"),
+        labelWidth: 0,
+        labelHeight: 0,
+        last: {},
+      });
+    };
 
   const hoverProps = (id: string) => ({
     onMouseEnter: () => setHover(id),
@@ -312,7 +376,7 @@ export const HubDesktop = ({
             // biome-ignore lint/a11y/useSemanticElements: the planet is positioned by the orbit loop; a <button> would bring default styles we'd have to undo
             <div
               key={id}
-              ref={register(id, size)}
+              ref={register(id, size, true)}
               role="button"
               tabIndex={paused ? -1 : 0}
               aria-label={`${name}: ${count} of ${total === undefined ? "unknown" : formatCount(total)} collected. Enter universe.`}
@@ -385,7 +449,7 @@ export const HubDesktop = ({
           return (
             <div
               key={signal.id}
-              ref={register(signal.id, 22)}
+              ref={register(signal.id, 22, false)}
               role="img"
               aria-label={`${signal.name}: signal detected, coming soon`}
               onMouseEnter={() => setHover(signal.id)}

@@ -5,13 +5,21 @@ import { ProgressRing, sphereStyle, titleStyle } from "../universes/visuals";
 
 export const MOBILE_STAGE = { width: 390, height: 844 };
 
-// Bodies on the arc at the bottom: signals around the live universes.
-const ARC = [
-  ...SIGNALS.slice(0, 2).map((s) => ({ signal: s, universe: undefined })),
-  ...UNIVERSES.map((u) => ({ signal: undefined, universe: u })),
-  ...SIGNALS.slice(2).map((s) => ({ signal: s, universe: undefined })),
+// Bodies on the arc at the bottom, in this order around the curve.
+const ARC_ORDER = [
+  "ghibli",
+  "pokemon",
+  "onepiece",
+  "rickmorty",
+  "starwars",
+  "harrypotter",
+  "digimon",
 ];
-const FIRST_LIVE = 2;
+const ARC = ARC_ORDER.map((id) => ({
+  id,
+  universe: UNIVERSES.find((u) => u.theme.id === id),
+  signal: SIGNALS.find((s) => s.id === id),
+})).filter((body) => body.universe || body.signal);
 
 interface HubMobileProps {
   totals: Record<string, number>;
@@ -239,10 +247,11 @@ export const HubMobile = ({
         }}
       />
 
-      {ARC.map(({ signal, universe }, i) => {
-        const focused = i === FIRST_LIVE + focus;
+      {ARC.map(({ id, signal, universe }, i) => {
+        const focusedAt = ARC.findIndex((b) => b.universe === UNIVERSES[focus]);
+        const focused = i === focusedAt;
         const size = universe ? 40 : 14;
-        const deg = (i - (FIRST_LIVE + focus)) * 24;
+        const deg = (i - focusedAt) * 24;
         const a = (deg * Math.PI) / 180;
         const x = 195 + 250 * Math.sin(a);
         const y = 835 - 150 * Math.cos(a);
@@ -266,7 +275,7 @@ export const HubMobile = ({
           const index = UNIVERSES.indexOf(universe);
           return (
             <button
-              key={universe.theme.id}
+              key={id}
               type="button"
               aria-label={`Focus ${universe.theme.name}`}
               onClick={() => go(index)}
@@ -283,7 +292,7 @@ export const HubMobile = ({
         }
         return (
           <div
-            key={signal?.id}
+            key={id}
             role="img"
             aria-label={`${signal?.name}, coming soon`}
             style={{ ...style, border: "1px dashed rgba(242,239,232,.45)" }}
