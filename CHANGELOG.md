@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.5](https://github.com/akanyane/collections-react-web/compare/v0.1.4...v0.1.5) (2026-10-12)
+
+
+### Features
+
+* add Star Wars and One Piece universes ([f421f51](https://github.com/akanyane/collections-react-web/commit/f421f51885529c46f591b2f05c826bcf58bedbdf))
+
 ## [0.1.4](https://github.com/akanyane/collections-react-web/compare/v0.1.3...v0.1.4) (2026-10-11)
 
 
