@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/akanyane/collections-react-web/compare/v0.1.3...v0.1.4) (2026-10-11)
+
+
+### Bug Fixes
+
+* smoother portal animation and visible Pokémon label on the hub ([d483619](https://github.com/akanyane/collections-react-web/commit/d483619af5019c3dc2cbf2f9ee2051ed55e9929d))
+
 ## [0.1.3](https://github.com/akanyane/collections-react-web/compare/v0.1.2...v0.1.3) (2026-10-11)
 
 
