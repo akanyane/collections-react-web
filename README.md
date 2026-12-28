@@ -21,7 +21,7 @@ Coming soon: Studio Ghibli, Harry Potter, Digimon.
 - **Portal transitions**: the hub dives into the planet, and the universe opens with a clip-path from it
 - **Themed universes**: each one has its own colors, display font, card style and card entry animation
 - **Search and pagination**, with the state kept in the URL (`/u/pokemon?q=pika&page=2`)
-- **Collection**: favourite characters are saved in the browser, counted on the hub and gathered from every world at `/collection`, with a filter per world
+- **Collection**: favourite characters are saved in the browser, counted on the hub and gathered from every world at `/collection`, with a filter per world and JSON export/import to move it between browsers
 - **Responsive**: a separate swipeable hub for mobile
 - **Accessible**: keyboard travel, focus states and `prefers-reduced-motion` support
 

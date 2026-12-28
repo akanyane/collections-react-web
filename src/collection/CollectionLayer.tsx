@@ -7,6 +7,7 @@ import { CharacterGrid } from "../universe/CharacterGrid";
 import { UNIVERSES } from "../universes/registry";
 import { HUB, MONO, SERIF } from "../universes/shared";
 import { sphereStyle } from "../universes/visuals";
+import { BackupActions } from "./BackupActions";
 
 const COMPACT_BREAKPOINT = 640;
 const FADE_SECONDS = 0.45;
@@ -79,15 +80,27 @@ export const CollectionLayer = ({ location }: CollectionLayerProps) => {
             margin: "0 auto",
           }}
         >
-          <Link
-            to="/"
-            aria-label="Back to the hub"
-            style={
-              compact ? { ...PILL, width: 44, padding: 0, fontSize: 18 } : PILL
-            }
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 12,
+              justifyContent: "space-between",
+            }}
           >
-            ← {!compact && "Back to the hub"}
-          </Link>
+            <Link
+              to="/"
+              aria-label="Back to the hub"
+              style={
+                compact
+                  ? { ...PILL, width: 44, padding: 0, fontSize: 18 }
+                  : PILL
+              }
+            >
+              ← {!compact && "Back to the hub"}
+            </Link>
+            <BackupActions pill={PILL} />
+          </div>
 
           <h2
             style={{
