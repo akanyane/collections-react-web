@@ -9,6 +9,7 @@ import { pokemonTheme } from "./pokemon/theme";
 import { rickMortyAdapter } from "./rickmorty/adapter";
 import { rickMortyTheme } from "./rickmorty/theme";
 import { isFandomPlaceholder, starWarsAdapter } from "./starwars/adapter";
+import { databankSections } from "./starwars/databank";
 import { starWarsTheme } from "./starwars/theme";
 import type { Universe } from "./types";
 
@@ -37,6 +38,7 @@ export const UNIVERSES: Universe[] = [
     adapter: starWarsAdapter,
     altPrefix: "Photo of ",
     isPlaceholderImage: isFandomPlaceholder,
+    sections: databankSections,
   },
   {
     theme: digimonTheme,

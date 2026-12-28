@@ -70,3 +70,8 @@ body {
     opacity: 0;
   }
 }
+
+/* The section tabs scroll sideways on phones. */
+.u-tabs {
+  scrollbar-width: none;
+}

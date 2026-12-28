@@ -26,7 +26,7 @@ export const BackupActions = ({ pill }: { pill: CSSProperties }) => {
       const added = countAll(store.getState().favourites) - before;
       setMessage(
         added
-          ? `${added} ${added === 1 ? "character" : "characters"} added`
+          ? `${added} ${added === 1 ? "entry" : "entries"} added`
           : "Nothing new in that file",
       );
     } catch {

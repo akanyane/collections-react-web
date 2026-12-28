@@ -3,12 +3,13 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Link, type Location, useNavigate } from "react-router";
 import { readPortalOrigin } from "../lib/portal";
 import { useViewport } from "../lib/useViewport";
-import { useFavourites } from "../redux/hooks";
-import { useCharacters, useUniverseTotals } from "../universes/hooks";
+import { useAppSelector } from "../redux/hooks";
+import { useCharacters, useSectionTotals } from "../universes/hooks";
+import { getSections, type Section } from "../universes/sections";
 import { formatCount, MONO } from "../universes/shared";
 import type { Universe } from "../universes/types";
 import { Emblem, isLight, titleStyle } from "../universes/visuals";
-import { CharacterGrid, ROW_HEIGHT } from "./CharacterGrid";
+import { CharacterGrid, gridStyle } from "./CharacterGrid";
 import {
   arrivalMs,
   PORTAL_DELAY_MS,
@@ -48,14 +49,22 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
   const [enterAt] = useState(() => performance.now() + arrival * 1000);
 
   const base = `/u/${theme.id}`;
-  const showCollection = location.pathname === `${base}/collection`;
+  const collectionPath = `${base}/collection`;
+  const showCollection = location.pathname === collectionPath;
+  const sections = getSections(universe);
+  const section =
+    sections.find((s) => location.pathname === base + s.path) ?? sections[0];
   const params = new URLSearchParams(location.search);
   const page = Math.max(1, Number(params.get("page")) || 1);
   const query = params.get("q") ?? "";
 
-  const totals = useUniverseTotals();
-  const favourites = useFavourites(theme.id);
-  const total = totals[theme.id];
+  const totals = useSectionTotals(sections);
+  const total = totals[section.key];
+  const favourites = useAppSelector((state) => state.favourites);
+  const collected = sections
+    .map((s) => ({ section: s, characters: favourites[s.key] ?? [] }))
+    .filter((group) => group.characters.length > 0);
+  const collectedCount = collected.reduce((n, g) => n + g.characters.length, 0);
 
   useEffect(() => {
     document.title = `${theme.name} · Zukan`;
@@ -71,7 +80,9 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
     if (q) search.set("q", q);
     if (p > 1) search.set("page", String(p));
     const qs = search.toString();
-    navigate(`${base}${qs ? `?${qs}` : ""}`, { replace: next.q !== undefined });
+    navigate(`${base}${section.path}${qs ? `?${qs}` : ""}`, {
+      replace: next.q !== undefined,
+    });
     if (next.page !== undefined) scroller.current?.scrollTo({ top: 0 });
   };
 
@@ -128,6 +139,8 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
     fontSize: 13,
     letterSpacing: ".08em",
     textDecoration: "none",
+    whiteSpace: "nowrap",
+    flex: "none",
   };
 
   const tab = (active: boolean): CSSProperties => ({
@@ -218,7 +231,7 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
                 }}
               >
                 <Emblem theme={theme} />
-                {!compact && <span>{theme.api}</span>}
+                {!compact && <span>{section.view.theme.api}</span>}
               </div>
             </div>
 
@@ -242,9 +255,16 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
                 {theme.name}
               </h2>
               <div style={muted}>
-                {favourites.length} of{" "}
-                {total === undefined ? "—" : formatCount(total)} collected ·{" "}
-                {theme.tagline}
+                {showCollection ? (
+                  <>{collectedCount} collected</>
+                ) : (
+                  <>
+                    {favourites[section.key]?.length ?? 0} of{" "}
+                    {total === undefined ? "—" : formatCount(total)}{" "}
+                    {section.path && `${section.noun} `}collected
+                  </>
+                )}{" "}
+                · {section.view.theme.tagline}
               </div>
             </div>
 
@@ -261,28 +281,47 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
             >
               <nav
                 aria-label="Universe sections"
-                style={{ display: "flex", gap: 8 }}
+                className="u-tabs"
+                style={{
+                  display: "flex",
+                  gap: 8,
+                  ...(compact
+                    ? // Bleeds to the screen's edges, so it's clear it scrolls.
+                      {
+                        overflowX: "auto",
+                        width: "calc(100% + 40px)",
+                        margin: "0 -20px",
+                        padding: "4px 20px",
+                      }
+                    : { flexWrap: "wrap" }),
+                }}
               >
+                {sections.map((s) => {
+                  const active = !showCollection && s === section;
+                  return (
+                    <Link
+                      key={s.id}
+                      to={base + s.path}
+                      aria-current={active ? "page" : undefined}
+                      style={tab(active)}
+                    >
+                      {s.label}
+                    </Link>
+                  );
+                })}
                 <Link
-                  to={base}
-                  aria-current={showCollection ? undefined : "page"}
-                  style={tab(!showCollection)}
-                >
-                  Characters
-                </Link>
-                <Link
-                  to={`${base}/collection`}
+                  to={collectionPath}
                   aria-current={showCollection ? "page" : undefined}
                   style={tab(showCollection)}
                 >
-                  Collection · {favourites.length}
+                  Collection · {collectedCount}
                 </Link>
               </nav>
               {!showCollection && (
                 <input
                   type="search"
-                  aria-label={`Search ${theme.name} characters`}
-                  placeholder="Search characters"
+                  aria-label={`Search ${theme.name} ${section.noun}`}
+                  placeholder={`Search ${section.noun}`}
                   className="u-input"
                   value={query}
                   onChange={(e) => setSearch({ q: e.target.value })}
@@ -298,18 +337,18 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
             </div>
 
             {showCollection ? (
-              favourites.length ? (
+              collectedCount ? (
                 <CharacterGrid
                   key="collection"
-                  groups={[{ universe, characters: favourites }]}
+                  groups={collected}
                   enterAt={enterAt}
                   reduce={reduce}
                   compact={compact}
                 />
               ) : (
                 <Message theme={universe.theme}>
-                  Nothing collected here yet. Tap the heart on a character to
-                  add it to your collection.
+                  Nothing collected here yet. Tap the heart on a card to add it
+                  to your collection.
                   <Link to={base} style={{ ...pill, marginTop: 16 }}>
                     Browse characters
                   </Link>
@@ -317,7 +356,8 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
               )
             ) : (
               <Characters
-                universe={universe}
+                key={section.id}
+                section={section}
                 page={page}
                 query={query}
                 enterAt={enterAt}
@@ -335,7 +375,7 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
 };
 
 interface CharactersProps {
-  universe: Universe;
+  section: Section;
   page: number;
   query: string;
   enterAt: number;
@@ -346,7 +386,7 @@ interface CharactersProps {
 }
 
 const Characters = ({
-  universe,
+  section,
   page,
   query,
   enterAt,
@@ -355,11 +395,11 @@ const Characters = ({
   pill,
   onPage,
 }: CharactersProps) => {
-  const result = useCharacters(universe, page - 1, query);
-  const { theme } = universe;
+  const result = useCharacters(section.view, page - 1, query);
+  const { theme } = section.view;
 
   if (result.status === "loading") {
-    return <Skeleton universe={universe} compact={compact} />;
+    return <Skeleton section={section} compact={compact} />;
   }
   if (result.status === "error") {
     return (
@@ -378,14 +418,18 @@ const Characters = ({
 
   const { characters, pages } = result.data;
   if (!characters.length) {
-    return <Message theme={theme}>No characters match “{query}”.</Message>;
+    return (
+      <Message theme={theme}>
+        No {section.noun} match “{query}”.
+      </Message>
+    );
   }
 
   return (
     <>
       <CharacterGrid
         key={`${page}-${query}`}
-        groups={[{ universe, characters }]}
+        groups={[{ section, characters }]}
         enterAt={enterAt}
         reduce={reduce}
         compact={compact}
@@ -431,23 +475,16 @@ const Characters = ({
 };
 
 const Skeleton = ({
-  universe,
+  section,
   compact,
 }: {
-  universe: Universe;
+  section: Section;
   compact: boolean;
 }) => (
   <div
     role="status"
-    aria-label="Loading characters"
-    style={{
-      display: "grid",
-      gridTemplateColumns: compact
-        ? "repeat(2, minmax(0, 1fr))"
-        : "repeat(auto-fill, minmax(190px, 1fr))",
-      gridAutoRows: compact ? 228 : ROW_HEIGHT,
-      gap: compact ? 14 : 24,
-    }}
+    aria-label={`Loading ${section.noun}`}
+    style={gridStyle(compact, section.wide)}
   >
     {Array.from({ length: compact ? 4 : 12 }, (_, i) => (
       <div
@@ -455,11 +492,11 @@ const Skeleton = ({
         key={i}
         className="skeleton"
         style={{
-          ...universe.theme.card.box,
+          ...section.view.theme.card.box,
           animationDelay: `${i * 60}ms`,
         }}
       >
-        <div style={universe.theme.card.well} />
+        <div style={section.view.theme.card.well} />
       </div>
     ))}
   </div>

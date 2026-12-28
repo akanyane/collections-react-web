@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { UNIVERSES } from "./registry";
+import type { Section } from "./sections";
 import type { CharacterPage, Universe } from "./types";
 
 type CharactersState =
@@ -47,26 +47,26 @@ export const useCharacters = (
   return { ...state, retry: () => setAttempt((n) => n + 1) };
 };
 
-/** Total characters per universe, for the hub's progress rings. */
-export const useUniverseTotals = () => {
+/** Total entries per section, by section key. */
+export const useSectionTotals = (sections: Section[]) => {
   const [totals, setTotals] = useState<Record<string, number>>({});
 
   useEffect(() => {
     let active = true;
-    for (const { theme, adapter } of UNIVERSES) {
-      adapter
+    for (const { key, view } of sections) {
+      view.adapter
         .count()
         .then((total) => {
-          if (active) setTotals((t) => ({ ...t, [theme.id]: total }));
+          if (active) setTotals((t) => ({ ...t, [key]: total }));
         })
         .catch(() => {
-          // The ring just shows "—" until the API answers.
+          // The UI just shows "—" until the API answers.
         });
     }
     return () => {
       active = false;
     };
-  }, []);
+  }, [sections]);
 
   return totals;
 };

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-/** A character, normalised from whatever shape the universe's API returns. */
+/** A character (or any section's entry), normalised from whatever shape the universe's API returns. */
 export interface Character {
   id: string;
   name: string;
@@ -136,4 +136,21 @@ export interface Universe {
   altPrefix: string;
   /** Detects images the source serves as a stand-in for "no image". */
   isPlaceholderImage?: (img: HTMLImageElement) => boolean;
+  /** What else there is to browse here besides characters. */
+  sections?: SectionSource[];
+}
+
+/** An extra section of a world, e.g. its locations. */
+export interface SectionSource {
+  /** Used in the URL and as the favourites key. */
+  id: string;
+  label: string;
+  adapter: UniverseAdapter;
+  altPrefix: string;
+  /** Credit, when the data isn't from the world's main source. */
+  credit?: Pick<UniverseTheme, "api" | "tagline">;
+  /** Landscape cards, twice as wide as a character's. */
+  wide?: boolean;
+  /** Overrides on top of the world's card style. */
+  card?: Partial<UniverseTheme["card"]>;
 }

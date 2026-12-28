@@ -9,8 +9,9 @@ import { Link, useNavigate } from "react-router";
 import { type PortalOrigin, setPortalOrigin } from "../lib/portal";
 import { useViewport } from "../lib/useViewport";
 import { useAppSelector } from "../redux/hooks";
-import { useUniverseTotals } from "../universes/hooks";
+import { useSectionTotals } from "../universes/hooks";
 import { SIGNALS, UNIVERSES } from "../universes/registry";
+import { CHARACTER_SECTIONS } from "../universes/sections";
 import { HUB, MONO } from "../universes/shared";
 import { HubDesktop, STAGE } from "./HubDesktop";
 import { HubMobile, MOBILE_STAGE } from "./HubMobile";
@@ -28,7 +29,7 @@ export const Hub = ({ traveled }: HubProps) => {
   const reduce = useReducedMotion() ?? false;
   const { width, height } = useViewport();
   const mobile = width < MOBILE_BREAKPOINT;
-  const totals = useUniverseTotals();
+  const totals = useSectionTotals(CHARACTER_SECTIONS);
   const favourites = useAppSelector((state) => state.favourites);
   const collected = useMemo(
     () =>
@@ -41,7 +42,11 @@ export const Hub = ({ traveled }: HubProps) => {
     [favourites],
   );
 
-  const totalCollected = Object.values(collected).reduce((a, b) => a + b, 0);
+  // Every section counts here, not only characters.
+  const collectionSize = Object.values(favourites).reduce(
+    (sum, list) => sum + list.length,
+    0,
+  );
 
   const [origin, setOrigin] = useState<PortalOrigin>({
     x: width / 2,
@@ -177,7 +182,11 @@ export const Hub = ({ traveled }: HubProps) => {
           }}
         >
           {mobile ? (
-            <HubMobile {...shared} onOpenCollection={openCollection} />
+            <HubMobile
+              {...shared}
+              collectionSize={collectionSize}
+              onOpenCollection={openCollection}
+            />
           ) : (
             <HubDesktop {...shared} />
           )}
@@ -222,7 +231,7 @@ export const Hub = ({ traveled }: HubProps) => {
               textDecoration: "none",
             }}
           >
-            COLLECTION · {totalCollected} →
+            COLLECTION · {collectionSize} →
           </Link>
           <div
             style={{

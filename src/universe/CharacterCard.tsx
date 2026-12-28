@@ -10,6 +10,8 @@ import type { Character, Universe, UniverseTheme } from "../universes/types";
 
 interface CharacterCardProps {
   universe: Universe;
+  /** Take up two columns of the grid. */
+  span: boolean;
   character: Character;
   index: number;
   /** Number of cards entering together (for orders like center-out). */
@@ -74,6 +76,7 @@ const tiltLeave = (e: PointerEvent<HTMLDivElement>) => {
 
 export const CharacterCard = ({
   universe,
+  span,
   character,
   index,
   count,
@@ -117,6 +120,8 @@ export const CharacterCard = ({
       style={{
         height: "100%",
         minHeight: 0,
+        minWidth: 0,
+        gridColumn: span ? "span 2" : undefined,
         transformOrigin: m.transformOrigin ?? "50% 60%",
         ...outer,
       }}

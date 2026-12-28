@@ -28,6 +28,8 @@ interface HubMobileProps {
   paused: boolean;
   reduce: boolean;
   onTravel: (universeId: string, planet: HTMLElement) => void;
+  /** Favourites across every section of every world. */
+  collectionSize: number;
   onOpenCollection: () => void;
 }
 
@@ -37,6 +39,7 @@ export const HubMobile = ({
   paused,
   reduce,
   onTravel,
+  collectionSize,
   onOpenCollection,
 }: HubMobileProps) => {
   const [focus, setFocus] = useState(0);
@@ -47,7 +50,6 @@ export const HubMobile = ({
   const { theme } = UNIVERSES[focus];
   const total = totals[theme.id];
   const count = collected[theme.id] ?? 0;
-  const totalCollected = Object.values(collected).reduce((a, b) => a + b, 0);
 
   const go = (index: number) => {
     const next = (index + UNIVERSES.length) % UNIVERSES.length;
@@ -141,7 +143,7 @@ export const HubMobile = ({
             textDecoration: "none",
           }}
         >
-          {totalCollected} collected →
+          {collectionSize} collected →
         </Link>
       </div>
 

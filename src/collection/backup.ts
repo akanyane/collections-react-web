@@ -1,5 +1,5 @@
 import type { FavouritesState } from "../redux/favourites";
-import { UNIVERSES } from "../universes/registry";
+import { ALL_SECTIONS } from "../universes/sections";
 import type { Character } from "../universes/types";
 
 const APP = "zukan";
@@ -37,10 +37,10 @@ export const parseBackup = (text: string): FavouritesState => {
     throw new Error("Not a Zukan collection");
   }
   const favourites: FavouritesState = {};
-  for (const { theme } of UNIVERSES) {
-    const list = data.favourites[theme.id];
+  for (const { key } of ALL_SECTIONS) {
+    const list = data.favourites[key];
     if (!Array.isArray(list)) continue;
-    favourites[theme.id] = list
+    favourites[key] = list
       .map(parseCharacter)
       .filter((character) => character !== null);
   }

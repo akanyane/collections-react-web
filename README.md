@@ -10,7 +10,7 @@ Universes today:
 
 - **Pokémon** ([PokéAPI](https://pokeapi.co)): pixel sprites on trading-card frames with a holographic foil
 - **Rick and Morty** ([Rick and Morty API](https://rickandmortyapi.com)): portraits in neon portal-green frames
-- **Star Wars** ([akabab/starwars-api](https://github.com/akabab/starwars-api)): holorecords in a targeting-HUD frame
+- **Star Wars** ([akabab/starwars-api](https://github.com/akabab/starwars-api)): holorecords in a targeting-HUD frame, plus locations, vehicles and organizations from the [Star Wars Databank](https://github.com/lethamburn/starwars-databank-docs)
 - **One Piece** ([onepieceapi.com](https://onepieceapi.com)): wanted posters with bounties in Berries
 - **Digimon** ([Digi-API](https://digi-api.com)): artwork on a Digivice's LCD screen
 - **Harry Potter** ([Potter DB](https://potterdb.com)): enchanted portraits framed in their house colours
@@ -63,6 +63,8 @@ src/universes/
 1. **`theme.ts`**: implement `UniverseTheme`. It covers colors (ink/bg and onPrimary/primary must pass WCAG AA), display type, backdrop, the planet (sphere, glow, ring, orbit), emblem, card styles and the signature entry motion.
 2. **`adapter.ts`**: implement `UniverseAdapter`. `list({ page, query })` normalises the API into `{ id, name, image, meta }`, and `count()` returns the universe's total.
 3. **Register it** in `UNIVERSES` and remove it from `SIGNALS`. Give it an orbit that doesn't collide with the others (worlds share one period, so bump `WORLD_SLOTS` in `shared.ts` and pick a `worldPhase` slot).
+
+A world can offer more than characters: list extra `sections` on its registry entry (see `starwars/databank.ts`). Each one brings its own adapter and card tweaks, and gets a tab, a URL, search and favourites.
 
 If the API doesn't send CORS headers, proxy it through our own origin like One Piece does. Add a rewrite in `vercel.json` and an entry in the Vite `proxy` in `vite.config.ts`.
 

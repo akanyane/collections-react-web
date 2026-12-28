@@ -5,6 +5,7 @@ import { useViewport } from "../lib/useViewport";
 import { useAppSelector } from "../redux/hooks";
 import { CharacterGrid } from "../universe/CharacterGrid";
 import { UNIVERSES } from "../universes/registry";
+import { getSections } from "../universes/sections";
 import { HUB, MONO, SERIF } from "../universes/shared";
 import { sphereStyle } from "../universes/visuals";
 import { BackupActions } from "./BackupActions";
@@ -29,6 +30,9 @@ const PILL: CSSProperties = {
   textDecoration: "none",
 };
 
+const countEntries = (groups: { characters: unknown[] }[]) =>
+  groups.reduce((sum, g) => sum + g.characters.length, 0);
+
 interface CollectionLayerProps {
   /** The location this layer was rendered for (kept while it animates out). */
   location: Location;
@@ -41,15 +45,40 @@ export const CollectionLayer = ({ location }: CollectionLayerProps) => {
   const favourites = useAppSelector((state) => state.favourites);
   const [enterAt] = useState(() => performance.now() + 250);
 
-  const groups = UNIVERSES.map((universe) => ({
-    universe,
-    characters: favourites[universe.theme.id] ?? [],
-  })).filter((group) => group.characters.length > 0);
-  const total = groups.reduce((sum, g) => sum + g.characters.length, 0);
+  const worlds = UNIVERSES.map((universe) => {
+    const { theme } = universe;
+    const groups = getSections(universe)
+      .map((section) => ({
+        section,
+        characters: favourites[section.key] ?? [],
+      }))
+      .filter((group) => group.characters.length > 0);
+    return { theme, groups, count: countEntries(groups) };
+  }).filter((w) => w.count > 0);
 
-  // A world with nothing collected (any more) falls back to showing them all.
-  const world = new URLSearchParams(location.search).get("world");
-  const selected = groups.find((g) => g.universe.theme.id === world);
+  const params = new URLSearchParams(location.search);
+  const filterUrl = (next: { world?: string; kind?: string }) => {
+    const query = new URLSearchParams(
+      Object.entries(next).filter(([, value]) => value),
+    ).toString();
+    return `/collection${query ? `?${query}` : ""}`;
+  };
+
+  // A filter with nothing collected (any more) falls back to showing it all.
+  const world = worlds.find((w) => w.theme.id === params.get("world"));
+  const inWorld = (world ? [world] : worlds).flatMap((w) => w.groups);
+  const kinds = [
+    ...new Map(inWorld.map((g) => [g.section.id, g.section.label])),
+  ].map(([id, label]) => ({
+    id,
+    label,
+    count: countEntries(inWorld.filter((g) => g.section.id === id)),
+  }));
+  const kind = kinds.find((k) => k.id === params.get("kind"));
+  const shown = kind
+    ? inWorld.filter((g) => g.section.id === kind.id)
+    : inWorld;
+  const total = countEntries(worlds.flatMap((w) => w.groups));
 
   useEffect(() => {
     document.title = "Collection · Zukan";
@@ -123,8 +152,8 @@ export const CollectionLayer = ({ location }: CollectionLayerProps) => {
               color: HUB.inkMuted,
             }}
           >
-            {total} {total === 1 ? "character" : "characters"} from{" "}
-            {groups.length} {groups.length === 1 ? "world" : "worlds"}
+            {total} {total === 1 ? "entry" : "entries"} from {worlds.length}{" "}
+            {worlds.length === 1 ? "world" : "worlds"}
           </p>
 
           {total > 0 ? (
@@ -136,16 +165,18 @@ export const CollectionLayer = ({ location }: CollectionLayerProps) => {
                   flexWrap: "wrap",
                   gap: 8,
                   margin: compact ? "20px 0" : "40px 0 32px",
+                  // The next row of filters sits right below.
+                  ...(kinds.length > 1 && { marginBottom: 12 }),
                 }}
               >
-                <FilterLink to="/collection" active={!selected}>
+                <FilterLink to={filterUrl({ kind: kind?.id })} active={!world}>
                   All · {total}
                 </FilterLink>
-                {groups.map(({ universe: { theme }, characters }) => (
+                {worlds.map(({ theme, count }) => (
                   <FilterLink
                     key={theme.id}
-                    to={`/collection?world=${theme.id}`}
-                    active={selected?.universe.theme === theme}
+                    to={filterUrl({ world: theme.id, kind: kind?.id })}
+                    active={world?.theme === theme}
                     colors={theme.color}
                   >
                     <span
@@ -154,13 +185,40 @@ export const CollectionLayer = ({ location }: CollectionLayerProps) => {
                     >
                       <span style={sphereStyle(theme, 16)} />
                     </span>
-                    {theme.name} · {characters.length}
+                    {theme.name} · {count}
                   </FilterLink>
                 ))}
               </nav>
+              {kinds.length > 1 && (
+                <nav
+                  aria-label="Filter by type"
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: 8,
+                    marginBottom: compact ? 20 : 32,
+                  }}
+                >
+                  <FilterLink
+                    to={filterUrl({ world: world?.theme.id })}
+                    active={!kind}
+                  >
+                    Everything
+                  </FilterLink>
+                  {kinds.map(({ id, label, count }) => (
+                    <FilterLink
+                      key={id}
+                      to={filterUrl({ world: world?.theme.id, kind: id })}
+                      active={kind?.id === id}
+                    >
+                      {label} · {count}
+                    </FilterLink>
+                  ))}
+                </nav>
+              )}
               <CharacterGrid
-                key={selected?.universe.theme.id ?? "all"}
-                groups={selected ? [selected] : groups}
+                key={`${world?.theme.id}-${kind?.id}`}
+                groups={shown}
                 enterAt={enterAt}
                 reduce={reduce}
                 compact={compact}
@@ -178,7 +236,7 @@ export const CollectionLayer = ({ location }: CollectionLayerProps) => {
             >
               <p style={{ margin: "0 0 16px" }}>
                 Nothing collected yet. Travel to a world and tap the heart on a
-                character to add it here.
+                card to add it here.
               </p>
               <Link to="/" style={PILL}>
                 Explore the worlds
