@@ -1,4 +1,4 @@
-import { CARD_BOX, CARD_HOVER, MONO, worldPhase } from "../shared";
+import { CARD_BOX, CARD_HOVER, MONO } from "../shared";
 import type { UniverseTheme } from "../types";
 
 export const pokemonTheme: UniverseTheme = {
@@ -30,7 +30,6 @@ export const pokemonTheme: UniverseTheme = {
       "radial-gradient(circle at 32% 28%, #FFF7C9 0%, #FFCB05 24%, #E5590F 58%, #6B1306 88%, #2A0702 100%)",
     glow: "rgba(255,190,40,.42)",
     ring: "#FFCB05",
-    orbit: { rx: 300, ry: 95, phase: worldPhase(0) },
   },
   emblem: {
     box: {

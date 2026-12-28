@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 import { Link, type Location, useNavigate } from "react-router";
 import { readPortalOrigin } from "../lib/portal";
 import { useViewport } from "../lib/useViewport";
@@ -29,9 +29,15 @@ interface UniverseLayerProps {
    * the closing portal.
    */
   location: Location;
+  /** Where the hub was left, to go back to. */
+  hubPath: string;
 }
 
-export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
+export const UniverseLayer = ({
+  universe,
+  location,
+  hubPath,
+}: UniverseLayerProps) => {
   const { theme } = universe;
   const navigate = useNavigate();
   const reduce = useReducedMotion() ?? false;
@@ -65,13 +71,6 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
     .map((s) => ({ section: s, characters: favourites[s.key] ?? [] }))
     .filter((group) => group.characters.length > 0);
   const collectedCount = collected.reduce((n, g) => n + g.characters.length, 0);
-
-  useEffect(() => {
-    document.title = `${theme.name} · Zukan`;
-    return () => {
-      document.title = "Zukan";
-    };
-  }, [theme.name]);
 
   const setSearch = (next: { page?: number; q?: string }) => {
     const search = new URLSearchParams();
@@ -209,7 +208,7 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
               }}
             >
               <Link
-                to="/"
+                to={hubPath}
                 aria-label="Back to the hub"
                 style={
                   compact

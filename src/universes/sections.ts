@@ -38,6 +38,7 @@ const buildSections = (universe: Universe): Section[] => [
     key: `${universe.theme.id}/${s.id}`,
     wide: s.wide ?? false,
     view: {
+      galaxy: universe.galaxy,
       theme: {
         ...universe.theme,
         ...s.credit,

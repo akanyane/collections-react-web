@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
-import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 import { Link, type Location } from "react-router";
 import { useViewport } from "../lib/useViewport";
 import { useAppSelector } from "../redux/hooks";
@@ -36,10 +36,15 @@ const countEntries = (groups: { characters: unknown[] }[]) =>
 interface CollectionLayerProps {
   /** The location this layer was rendered for (kept while it animates out). */
   location: Location;
+  /** Where the hub was left, to go back to. */
+  hubPath: string;
 }
 
 /** Favourites from every world on one page, each card in its own world's style. */
-export const CollectionLayer = ({ location }: CollectionLayerProps) => {
+export const CollectionLayer = ({
+  location,
+  hubPath,
+}: CollectionLayerProps) => {
   const reduce = useReducedMotion() ?? false;
   const compact = useViewport().width < COMPACT_BREAKPOINT;
   const favourites = useAppSelector((state) => state.favourites);
@@ -80,13 +85,6 @@ export const CollectionLayer = ({ location }: CollectionLayerProps) => {
     : inWorld;
   const total = countEntries(worlds.flatMap((w) => w.groups));
 
-  useEffect(() => {
-    document.title = "Collection · Zukan";
-    return () => {
-      document.title = "Zukan";
-    };
-  }, []);
-
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -118,7 +116,7 @@ export const CollectionLayer = ({ location }: CollectionLayerProps) => {
             }}
           >
             <Link
-              to="/"
+              to={hubPath}
               aria-label="Back to the hub"
               style={
                 compact

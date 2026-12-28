@@ -1,28 +1,46 @@
 import { type PointerEvent, useRef, useState } from "react";
 import { Link } from "react-router";
-import { SIGNALS, UNIVERSES } from "../universes/registry";
+import {
+  CHARTED,
+  type Galaxy,
+  signalsOf,
+  worldsOf,
+} from "../universes/galaxies";
 import { formatCount, HUB, MONO, SERIF } from "../universes/shared";
 import { ProgressRing, sphereStyle, titleStyle } from "../universes/visuals";
+import { GalaxyDust } from "./GalaxyDust";
 
 export const MOBILE_STAGE = { width: 390, height: 844 };
 
-// Bodies on the arc at the bottom, in this order around the curve.
-const ARC_ORDER = [
-  "ghibli",
-  "pokemon",
-  "onepiece",
-  "rickmorty",
-  "starwars",
-  "digimon",
-  "harrypotter",
-];
-const ARC = ARC_ORDER.map((id) => ({
-  id,
-  universe: UNIVERSES.find((u) => u.theme.id === id),
-  signal: SIGNALS.find((s) => s.id === id),
-})).filter((body) => body.universe || body.signal);
+// One loop through every galaxy, world by world.
+const WORLDS = CHARTED.flatMap((galaxy) =>
+  worldsOf(galaxy).map((universe, i, all) => ({
+    universe,
+    galaxy,
+    position: `World ${i + 1} of ${all.length}`,
+  })),
+);
+
+// Bodies on the arc at the bottom: the worlds, each galaxy's signals after them.
+const ARC = CHARTED.flatMap((galaxy) => [
+  ...worldsOf(galaxy).map((universe) => ({
+    id: universe.theme.id,
+    universe,
+    signal: undefined,
+  })),
+  ...signalsOf(galaxy).map((signal) => ({
+    id: signal.id,
+    universe: undefined,
+    signal,
+  })),
+]);
+
+const firstOf = (galaxy: Galaxy) =>
+  WORLDS.findIndex((w) => w.galaxy === galaxy);
 
 interface HubMobileProps {
+  /** The galaxy in the URL, if any: where to start. */
+  galaxy: Galaxy | null;
   totals: Record<string, number>;
   collected: Record<string, number>;
   paused: boolean;
@@ -34,6 +52,7 @@ interface HubMobileProps {
 }
 
 export const HubMobile = ({
+  galaxy,
   totals,
   collected,
   paused,
@@ -42,17 +61,25 @@ export const HubMobile = ({
   collectionSize,
   onOpenCollection,
 }: HubMobileProps) => {
-  const [focus, setFocus] = useState(0);
+  const [focus, setFocus] = useState(galaxy ? firstOf(galaxy) : 0);
   const [swapping, setSwapping] = useState(false);
   const planetRef = useRef<HTMLDivElement>(null);
   const dragStart = useRef<number | null>(null);
 
-  const { theme } = UNIVERSES[focus];
+  // Jump along when the URL moves to another galaxy.
+  const [arrivedAt, setArrivedAt] = useState(galaxy);
+  if (galaxy !== arrivedAt) {
+    setArrivedAt(galaxy);
+    if (galaxy && WORLDS[focus].galaxy !== galaxy) setFocus(firstOf(galaxy));
+  }
+
+  const current = WORLDS[focus];
+  const { theme } = current.universe;
   const total = totals[theme.id];
   const count = collected[theme.id] ?? 0;
 
   const go = (index: number) => {
-    const next = (index + UNIVERSES.length) % UNIVERSES.length;
+    const next = (index + WORLDS.length) % WORLDS.length;
     if (next === focus) return;
     if (reduce) return setFocus(next);
     setSwapping(true);
@@ -95,6 +122,26 @@ export const HubMobile = ({
         userSelect: "none",
       }}
     >
+      {CHARTED.map((g) => (
+        <div
+          key={g.id}
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: 195,
+            top: 281,
+            width: 0,
+            height: 0,
+            transform: `rotate(${g.place.tilt}deg) scaleY(.5)`,
+            opacity: g === current.galaxy ? 0.5 : 0,
+            transition: reduce ? "none" : "opacity 700ms ease",
+            pointerEvents: "none",
+          }}
+        >
+          <GalaxyDust galaxy={g} size={620} />
+        </div>
+      ))}
+
       <div
         style={{
           position: "absolute",
@@ -147,12 +194,51 @@ export const HubMobile = ({
         </Link>
       </div>
 
+      <nav
+        aria-label="Galaxies"
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 112,
+          display: "flex",
+          justifyContent: "center",
+          gap: 8,
+        }}
+      >
+        {CHARTED.map((g) => {
+          const active = g === current.galaxy;
+          return (
+            <button
+              key={g.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => !active && go(firstOf(g))}
+              style={{
+                height: 44,
+                padding: "0 18px",
+                borderRadius: 999,
+                border: `1px solid ${active ? g.colors[1] : "rgba(242,239,232,.22)"}`,
+                background: active ? `${g.colors[1]}2E` : "transparent",
+                color: active ? HUB.ink : HUB.inkSecondary,
+                fontFamily: MONO,
+                fontSize: 12,
+                letterSpacing: ".08em",
+                cursor: "pointer",
+              }}
+            >
+              {g.name}
+            </button>
+          );
+        })}
+      </nav>
+
       <div
         ref={planetRef}
         style={{
           position: "absolute",
           left: 110,
-          top: 182,
+          top: 196,
           width: 170,
           height: 170,
           transform: swapping ? "scale(.6) translateY(30px)" : "none",
@@ -177,7 +263,7 @@ export const HubMobile = ({
           position: "absolute",
           left: 24,
           right: 24,
-          top: 400,
+          top: 408,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -195,7 +281,7 @@ export const HubMobile = ({
             color: HUB.inkMuted,
           }}
         >
-          World {focus + 1} of {UNIVERSES.length}
+          {current.position}
         </div>
         <h2
           style={{
@@ -275,7 +361,7 @@ export const HubMobile = ({
       />
 
       {ARC.map(({ id, signal, universe }, i) => {
-        const focusedAt = ARC.findIndex((b) => b.universe === UNIVERSES[focus]);
+        const focusedAt = ARC.findIndex((b) => b.universe === current.universe);
         const focused = i === focusedAt;
         const size = universe ? 40 : 14;
         const deg = (i - focusedAt) * 24;
@@ -299,7 +385,7 @@ export const HubMobile = ({
         } as const;
 
         if (universe) {
-          const index = UNIVERSES.indexOf(universe);
+          const index = WORLDS.findIndex((w) => w.universe === universe);
           return (
             <button
               key={id}

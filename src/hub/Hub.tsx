@@ -4,11 +4,24 @@ import {
   useAnimationFrame,
   useReducedMotion,
 } from "motion/react";
-import { type MouseEvent, useMemo, useRef, useState } from "react";
+import {
+  type MouseEvent,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Link, useNavigate } from "react-router";
 import { type PortalOrigin, setPortalOrigin } from "../lib/portal";
 import { useViewport } from "../lib/useViewport";
 import { useAppSelector } from "../redux/hooks";
+import {
+  GALAXIES,
+  type Galaxy,
+  signalsOf,
+  worldsOf,
+} from "../universes/galaxies";
 import { useSectionTotals } from "../universes/hooks";
 import { SIGNALS, UNIVERSES } from "../universes/registry";
 import { CHARACTER_SECTIONS } from "../universes/sections";
@@ -18,17 +31,24 @@ import { HubMobile, MOBILE_STAGE } from "./HubMobile";
 import { makeStars } from "./stars";
 
 const MOBILE_BREAKPOINT = 768;
+const TABLET_BREAKPOINT = 1100;
+/** How much closer the background stars get inside a galaxy. */
+const STAR_ZOOM = 1.25;
 
 interface HubProps {
+  /** The galaxy the camera is in, or null on the overview. */
+  galaxy: Galaxy | null;
   /** True while a universe is open on top of the hub. */
   traveled: boolean;
 }
 
-export const Hub = ({ traveled }: HubProps) => {
+export const Hub = ({ galaxy, traveled }: HubProps) => {
   const navigate = useNavigate();
   const reduce = useReducedMotion() ?? false;
   const { width, height } = useViewport();
-  const mobile = width < MOBILE_BREAKPOINT;
+  // A tablet held upright is too narrow for the star map's small print.
+  const mobile =
+    width < MOBILE_BREAKPOINT || (width < TABLET_BREAKPOINT && height > width);
   const totals = useSectionTotals(CHARACTER_SECTIONS);
   const favourites = useAppSelector((state) => state.favourites);
   const collected = useMemo(
@@ -57,11 +77,14 @@ export const Hub = ({ traveled }: HubProps) => {
   const stage = mobile ? MOBILE_STAGE : STAGE;
   const scale = Math.min(width / stage.width, height / stage.height);
 
+  const starZoom = mobile ? 1 : STAR_ZOOM;
   const stars = useMemo(() => {
-    const area = (width + 60) * (height + 60);
-    const count = Math.max(70, Math.round((190 * area) / (1500 * 960)));
-    return makeStars(count, width + 60, height + 60, mobile ? 3 : 7);
-  }, [width, height, mobile]);
+    // Laid out at their closest, so they're never scaled up and blurred.
+    const w = width * starZoom + 60;
+    const h = height * starZoom + 60;
+    const count = Math.max(70, Math.round((190 * w * h) / (1500 * 960)));
+    return makeStars(count, w, h, mobile ? 3 : 7);
+  }, [width, height, mobile, starZoom]);
 
   // Cursor parallax on the starfield (±12px, eased).
   const starsRef = useRef<HTMLDivElement>(null);
@@ -125,7 +148,43 @@ export const Hub = ({ traveled }: HubProps) => {
           },
         };
 
+  // Moving the camera hides the link that was used, so hand the focus over.
+  // This lives here, above both links: the router's Link re-attaches its ref on
+  // every render, so only a parent can count on both being there. And it's a
+  // layout effect because the browser drops the focus at the next frame.
+  const backRef = useRef<HTMLAnchorElement>(null);
+  const entrances = useRef(new Map<string, HTMLAnchorElement>());
+  const previous = useRef(galaxy);
+  useLayoutEffect(() => {
+    const from = previous.current;
+    previous.current = galaxy;
+    if (from === galaxy || traveled) return;
+    const focused = document.activeElement;
+    if (galaxy && focused === entrances.current.get(galaxy.id)) {
+      backRef.current?.focus();
+    } else if (!galaxy && from && focused === backRef.current) {
+      entrances.current.get(from.id)?.focus();
+    }
+  }, [galaxy, traveled]);
+
+  // Escape backs out of a galaxy.
+  useEffect(() => {
+    if (!galaxy || traveled) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") navigate("/");
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [galaxy, traveled, navigate]);
+
+  // What the legend counts: the whole hub, or the galaxy we're in.
+  const worlds = galaxy ? worldsOf(galaxy).length : UNIVERSES.length;
+  const signals = galaxy
+    ? signalsOf(galaxy).length
+    : SIGNALS.length + GALAXIES.filter((g) => !worldsOf(g).length).length;
+
   const shared = {
+    galaxy,
     totals,
     collected,
     paused: traveled,
@@ -160,14 +219,47 @@ export const Hub = ({ traveled }: HubProps) => {
           willChange: "transform, filter, opacity",
         }}
       >
+        {GALAXIES.map((g) => (
+          <div
+            key={g.id}
+            style={{
+              position: "absolute",
+              inset: 0,
+              background: `radial-gradient(ellipse 60% 55% at 50% 52%, ${g.colors[2]}2E, transparent 72%)`,
+              opacity: !mobile && g === galaxy ? 1 : 0,
+              transition: reduce ? "none" : "opacity 900ms ease",
+              pointerEvents: "none",
+            }}
+          />
+        ))}
+        {/* The stars drift closer with the camera, but less than the galaxies. */}
         <div
-          ref={starsRef}
-          style={{ position: "absolute", inset: -30, willChange: "transform" }}
+          style={{
+            position: "absolute",
+            left: (width - width * starZoom) / 2,
+            top: (height - height * starZoom) / 2,
+            width: width * starZoom,
+            height: height * starZoom,
+            transform: `scale(${galaxy ? 1 : 1 / starZoom})`,
+            transition: reduce
+              ? "none"
+              : "transform 1200ms cubic-bezier(.45,0,.15,1)",
+            willChange: "transform",
+          }}
         >
-          {stars.map((style, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: stars are static and deterministic
-            <div key={i} style={style} />
-          ))}
+          <div
+            ref={starsRef}
+            style={{
+              position: "absolute",
+              inset: -30,
+              willChange: "transform",
+            }}
+          >
+            {stars.map((style, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: stars are static and deterministic
+              <div key={i} style={style} />
+            ))}
+          </div>
         </div>
 
         <div
@@ -188,7 +280,7 @@ export const Hub = ({ traveled }: HubProps) => {
               onOpenCollection={openCollection}
             />
           ) : (
-            <HubDesktop {...shared} />
+            <HubDesktop {...shared} entrances={entrances} />
           )}
         </div>
       </motion.div>
@@ -199,17 +291,51 @@ export const Hub = ({ traveled }: HubProps) => {
             style={{
               position: "absolute",
               left: 40,
-              top: 32,
+              top: 27,
               zIndex: 50,
               fontFamily: MONO,
               fontSize: 12,
               letterSpacing: ".2em",
               color: HUB.inkMuted,
               pointerEvents: "none",
+              display: "flex",
+              gap: 12,
+              alignItems: "center",
+              textTransform: "uppercase",
             }}
           >
-            ZUKAN / HUB
+            <img src="/favicon.svg" alt="" width={26} height={26} />
+            Zukan / {galaxy?.name ?? "Hub"}
           </div>
+          <Link
+            ref={backRef}
+            to="/"
+            inert={!galaxy}
+            style={{
+              position: "absolute",
+              left: "50%",
+              bottom: 22,
+              zIndex: 50,
+              transform: "translateX(-50%)",
+              display: "inline-flex",
+              alignItems: "center",
+              minHeight: 44,
+              padding: "0 20px",
+              borderRadius: 999,
+              border: "1px solid rgba(242,239,232,.28)",
+              background: "rgba(5,5,10,.6)",
+              fontFamily: MONO,
+              fontSize: 12,
+              letterSpacing: ".12em",
+              textTransform: "uppercase",
+              color: HUB.ink,
+              textDecoration: "none",
+              opacity: galaxy ? 1 : 0,
+              transition: reduce ? "none" : "opacity 300ms ease",
+            }}
+          >
+            ← All galaxies
+          </Link>
           <Link
             to="/collection"
             onClick={openCollection}
@@ -256,20 +382,21 @@ export const Hub = ({ traveled }: HubProps) => {
                   background: HUB.ink,
                 }}
               />
-              {UNIVERSES.length} worlds charted
+              {worlds} worlds charted
             </span>
-            <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <span
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: "50%",
-                  border: `1px dashed ${HUB.inkMuted}`,
-                }}
-              />
-              {SIGNALS.length} {SIGNALS.length === 1 ? "signal" : "signals"}{" "}
-              detected
-            </span>
+            {signals > 0 && (
+              <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <span
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: "50%",
+                    border: `1px dashed ${HUB.inkMuted}`,
+                  }}
+                />
+                {signals} {signals === 1 ? "signal" : "signals"} detected
+              </span>
+            )}
           </div>
         </>
       )}

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import type { GalaxyId } from "./galaxies";
 
 /** A character (or any section's entry), normalised from whatever shape the universe's API returns. */
 export interface Character {
@@ -75,8 +76,6 @@ export interface UniverseTheme {
     sphere: string;
     glow: string;
     ring: string;
-    /** Orbit ellipse and starting angle (radians). All worlds share one period. */
-    orbit: { rx: number; ry: number; phase: number };
   };
   emblem: { box: CSSProperties; inner: CSSProperties; text: string };
   card: {
@@ -132,6 +131,8 @@ export interface UniverseTheme {
 }
 
 export interface Universe {
+  /** The galaxy it belongs to on the hub. */
+  galaxy: GalaxyId;
   theme: UniverseTheme;
   adapter: UniverseAdapter;
   /** Prefix for image alt text, e.g. "Pixel sprite of ". */

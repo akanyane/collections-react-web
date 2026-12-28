@@ -2,7 +2,7 @@
 
 *Zukan* is Japanese for an illustrated encyclopedia, the kind you fill in as you collect.
 
-A multiverse of characters to explore and collect. Each fictional universe is a planet orbiting the hub. Pick one and you travel into it through a portal, and the interface takes on that world's palette, type, card frame and motion.
+A multiverse of characters to explore and collect. Each fictional universe is a planet orbiting in its galaxy. Pick one and you travel into it through a portal, and the interface takes on that world's palette, type, card frame and motion.
 
 **Live:** https://zukan.akanyane.dev
 
@@ -19,7 +19,7 @@ Coming soon: Studio Ghibli.
 
 ## Features
 
-- **Multiverse hub**: universes orbit the core, and a progress ring shows how much of each one you've collected
+- **Multiverse hub**: galaxies with their worlds in orbit. Zoom into a galaxy or go straight to a planet; a progress ring shows how much of each world you've collected
 - **Portal transitions**: the hub dives into the planet, and the universe opens with a clip-path from it
 - **Themed universes**: each one has its own colors, display font, card style and card entry animation
 - **Search and pagination**, with the state kept in the URL (`/u/pokemon?q=pika&page=2`)
@@ -60,9 +60,9 @@ src/universes/
   harrypotter/ theme.ts  adapter.ts  famous.ts
 ```
 
-1. **`theme.ts`**: implement `UniverseTheme`. It covers colors (ink/bg and onPrimary/primary must pass WCAG AA), display type, backdrop, the planet (sphere, glow, ring, orbit), emblem, card styles and the signature entry motion.
+1. **`theme.ts`**: implement `UniverseTheme`. It covers colors (ink/bg and onPrimary/primary must pass WCAG AA), display type, backdrop, the planet (sphere, glow, ring), emblem, card styles and the signature entry motion.
 2. **`adapter.ts`**: implement `UniverseAdapter`. `list({ page, query })` normalises the API into `{ id, name, image, meta }`, and `count()` returns the universe's total.
-3. **Register it** in `UNIVERSES` and remove it from `SIGNALS`. Give it an orbit that doesn't collide with the others (worlds share one period, so bump `WORLD_SLOTS` in `shared.ts` and pick a `worldPhase` slot).
+3. **Register it** in `UNIVERSES` and remove it from `SIGNALS`. Pick its `galaxy`: orbits are worked out from how many worlds share it. New galaxies go in `galaxies.ts`.
 
 A world can offer more than characters: list extra `sections` on its registry entry (see `starwars/databank.ts`). Each one brings its own adapter and card tweaks, and gets a tab, a URL, search and favourites.
 

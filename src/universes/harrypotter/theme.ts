@@ -1,4 +1,4 @@
-import { CARD_BOX, CARD_HOVER, MONO, worldPhase } from "../shared";
+import { CARD_BOX, CARD_HOVER, MONO } from "../shared";
 import type { UniverseTheme } from "../types";
 
 const DECORATIVE = "'Cinzel Decorative', serif";
@@ -60,7 +60,6 @@ export const harryPotterTheme: UniverseTheme = {
       "radial-gradient(circle at 60% 62%, rgba(255,214,120,.95) 0 3%, transparent 4%), radial-gradient(circle at 46% 70%, rgba(255,214,120,.85) 0 2.5%, transparent 3.5%), radial-gradient(circle at 70% 46%, rgba(255,214,120,.8) 0 2%, transparent 3%), radial-gradient(circle at 32% 28%, #E9C9F2 0%, #9A4E9E 26%, #5A1F5C 56%, #250B2C 86%, #0E0412 100%)",
     glow: "rgba(190,100,200,.4)",
     ring: GOLD,
-    orbit: { rx: 544, ry: 176, phase: worldPhase(1) },
   },
   emblem: {
     box: {

@@ -1,4 +1,4 @@
-import { CARD_BOX, CARD_HOVER, MONO, SANS, worldPhase } from "../shared";
+import { CARD_BOX, CARD_HOVER, MONO, SANS } from "../shared";
 import type { UniverseTheme } from "../types";
 
 const PIXEL = "'Pixelify Sans', sans-serif";
@@ -38,7 +38,6 @@ export const digimonTheme: UniverseTheme = {
     sphere: `${grid("rgba(190,240,255,.28)", 9)}, radial-gradient(circle at 32% 28%, #D8F4FF 0%, #5B8CFF 26%, #2443D6 58%, #0C1766 88%, #050A33 100%)`,
     glow: "rgba(91,140,255,.45)",
     ring: ORANGE,
-    orbit: { rx: 483, ry: 156, phase: worldPhase(3) },
   },
   emblem: {
     box: {

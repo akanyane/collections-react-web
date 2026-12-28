@@ -20,7 +20,8 @@ body {
   outline-offset: 3px;
 }
 
-.hub-planet:focus-visible {
+.hub-planet:focus-visible,
+.hub-galaxy:focus-visible {
   outline: 2px solid #f2efe8;
   outline-offset: 6px;
 }
