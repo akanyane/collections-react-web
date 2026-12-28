@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Zukan</title>
+  <defs>
+    <clipPath id="planet"><circle cx="32" cy="32" r="31" /></clipPath>
+    <radialGradient id="surface" gradientUnits="userSpaceOnUse" cx="20" cy="12" r="56">
+      <stop offset="0" stop-color="#FFC857" />
+      <stop offset=".28" stop-color="#FF7A45" />
+      <stop offset=".56" stop-color="#C2328C" />
+      <stop offset=".82" stop-color="#4E1D8F" />
+      <stop offset="1" stop-color="#1D0E4A" />
+    </radialGradient>
+    <radialGradient id="band" gradientUnits="userSpaceOnUse" cx="24" cy="14" r="52">
+      <stop offset="0" stop-color="#FFFFFF" />
+      <stop offset=".55" stop-color="#FFF4E0" />
+      <stop offset="1" stop-color="#E3B8E6" />
+    </radialGradient>
+    <!-- A Z that wraps around the planet like a band of clouds. -->
+    <path id="z" d="M-2 10Q26 19 53 12L27.5 42.5Q46 46 66 40V49Q38 56 11 51.5L36 22Q16 24 -2 19Z" />
+  </defs>
+  <circle cx="32" cy="32" r="31" fill="url(#surface)" />
+  <g clip-path="url(#planet)">
+    <use href="#z" fill="#2A0B4F" opacity=".35" transform="translate(1.5 2.5)" />
+    <use href="#z" fill="url(#band)" />
+  </g>
+</svg>
