@@ -1,4 +1,4 @@
-import type { CharacterPage } from "./types";
+import type { Character, CharacterPage, UniverseAdapter } from "./types";
 
 export const PAGE_SIZE = 20;
 
@@ -34,5 +34,29 @@ export const memoize = <T>(load: () => Promise<T>) => {
     return promise;
   };
 };
+
+export interface Entry {
+  character: Character;
+  /** Text the search looks in. */
+  search: string;
+}
+
+/** An adapter over an index that's loaded once and searched locally. */
+export const indexAdapter = (
+  loadIndex: () => Promise<Entry[]>,
+  /** A cheaper way to get the total, if the source has one. */
+  count = async () => (await loadIndex()).length,
+): UniverseAdapter => ({
+  async list({ page, query }) {
+    const { slice, pages, total } = paginate(
+      await loadIndex(),
+      query,
+      page,
+      (entry) => entry.search,
+    );
+    return { characters: slice.map((e) => e.character), pages, total };
+  },
+  count,
+});
 
 export const emptyPage: CharacterPage = { characters: [], pages: 0, total: 0 };

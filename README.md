@@ -11,9 +11,9 @@ Universes today:
 - **Pokémon** ([PokéAPI](https://pokeapi.co)): pixel sprites on trading-card frames with a holographic foil
 - **Rick and Morty** ([Rick and Morty API](https://rickandmortyapi.com)): portraits in neon portal-green frames
 - **Star Wars** ([akabab/starwars-api](https://github.com/akabab/starwars-api)): holorecords in a targeting-HUD frame, plus locations, vehicles and organizations from the [Star Wars Databank](https://github.com/lethamburn/starwars-databank-docs)
-- **One Piece** ([onepieceapi.com](https://onepieceapi.com)): wanted posters with bounties in Berries
+- **One Piece** ([onepieceapi.com](https://onepieceapi.com)): wanted posters with bounties in Berries, plus Devil Fruits, ships and islands
 - **Digimon** ([Digi-API](https://digi-api.com)): artwork on a Digivice's LCD screen
-- **Harry Potter** ([Potter DB](https://potterdb.com)): enchanted portraits framed in their house colours
+- **Harry Potter** ([Potter DB](https://potterdb.com)): enchanted portraits framed in their house colours, plus spells, potions and movies
 
 Coming soon: Studio Ghibli.
 

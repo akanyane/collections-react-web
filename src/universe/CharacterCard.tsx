@@ -44,6 +44,22 @@ const initials = (name: string) =>
     .join("")
     .slice(0, 2);
 
+/** Copies an image's current frame to a canvas, at most `maxWidth` wide. */
+const drawStill = (
+  img: HTMLImageElement,
+  canvas: HTMLCanvasElement | null,
+  maxWidth: number,
+) => {
+  if (!canvas || !img.naturalWidth) return;
+  const width = Math.min(maxWidth, img.naturalWidth);
+  canvas.width = width;
+  canvas.height = Math.max(
+    1,
+    Math.round((width * img.naturalHeight) / img.naturalWidth),
+  );
+  canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+};
+
 /** Scales a text style's font size (compact cards), never below 9px. */
 const scaled = (style: CSSProperties, factor: number): CSSProperties =>
   typeof style.fontSize === "number"
@@ -94,6 +110,21 @@ export const CharacterCard = ({
   const [image, setImage] = useState<"loading" | "ok" | "failed">(
     character.image ? "loading" : "failed",
   );
+
+  const ambientRef = useRef<HTMLCanvasElement>(null);
+  const stillRef = useRef<HTMLCanvasElement>(null);
+  // Under reduced motion, animated images show their first frame only.
+  const frozen = reduce && /\.gif(\/|\?|$)/i.test(character.image ?? "");
+  const picture: CSSProperties = {
+    display: "block",
+    // Out of the flow, `contain` has a fixed box to fit in.
+    ...(card.ambient ? { position: "absolute", inset: 0 } : {}),
+    ...card.img,
+  };
+  const fade: CSSProperties = {
+    opacity: image === "ok" ? 1 : 0,
+    transition: reduce ? "none" : "opacity 200ms ease-out",
+  };
 
   const outer: CSSProperties = entered
     ? {
@@ -160,24 +191,47 @@ export const CharacterCard = ({
               />
             ) : (
               <>
+                {card.ambient && (
+                  <canvas
+                    ref={ambientRef}
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      // Bigger than the well, so the blur has no pale edges.
+                      transform: "scale(1.3)",
+                      filter: "blur(18px) brightness(.8)",
+                      ...fade,
+                    }}
+                  />
+                )}
+                {frozen && (
+                  <canvas ref={stillRef} style={{ ...picture, ...fade }} />
+                )}
                 <img
                   src={character.image ?? undefined}
                   alt={altPrefix + character.name}
                   loading="lazy"
                   decoding="async"
-                  onLoad={(e) =>
-                    setImage(
-                      universe.isPlaceholderImage?.(e.currentTarget)
-                        ? "failed"
-                        : "ok",
-                    )
-                  }
+                  onLoad={(e) => {
+                    const img = e.currentTarget;
+                    if (universe.isPlaceholderImage?.(img)) {
+                      setImage("failed");
+                      return;
+                    }
+                    // It gets blurred, so a thumbnail is plenty.
+                    drawStill(img, ambientRef.current, 48);
+                    drawStill(img, stillRef.current, img.naturalWidth);
+                    setImage("ok");
+                  }}
                   onError={() => setImage("failed")}
                   style={{
-                    display: "block",
-                    ...card.img,
-                    opacity: image === "ok" ? 1 : 0,
-                    transition: reduce ? "none" : "opacity 200ms ease-out",
+                    ...picture,
+                    ...fade,
+                    // Still there for screen readers.
+                    ...(frozen && { opacity: 0 }),
                   }}
                 />
                 {card.imgOverlay && (

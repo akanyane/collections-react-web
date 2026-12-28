@@ -8,9 +8,9 @@ export interface Character {
   meta: string[];
   /** Secondary line under the meta, e.g. the Japanese name. */
   extra?: string;
-  /** House, crew or faction (can drive `card.tint`). */
+  /** House, type or colour (can drive `card.tint`). */
   group?: string;
-  /** Life status as reported by the API (drives `card.stamp`). */
+  /** Status or category reported by the API (can drive `card.stamp` or the kicker). */
   status?: string;
 }
 
@@ -87,6 +87,8 @@ export interface UniverseTheme {
     kicker?: TextSlot<[character: Character, index: number]>;
     well: CSSProperties;
     img: CSSProperties;
+    /** Fill the space around a `contain` image with a blurred copy of it. */
+    ambient?: boolean;
     /** Layer baked over the image (e.g. scanlines). */
     imgOverlay?: string;
     /** Overlay on the well, e.g. a DECEASED stamp. */

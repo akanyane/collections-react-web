@@ -1,8 +1,10 @@
 import { digimonAdapter } from "./digimon/adapter";
 import { digimonTheme } from "./digimon/theme";
 import { harryPotterAdapter } from "./harrypotter/adapter";
+import { librarySections } from "./harrypotter/library";
 import { harryPotterTheme } from "./harrypotter/theme";
 import { onePieceAdapter } from "./onepiece/adapter";
+import { logbookSections } from "./onepiece/logbook";
 import { onePieceTheme } from "./onepiece/theme";
 import { pokemonAdapter } from "./pokemon/adapter";
 import { pokemonTheme } from "./pokemon/theme";
@@ -27,6 +29,7 @@ export const UNIVERSES: Universe[] = [
     theme: onePieceTheme,
     adapter: onePieceAdapter,
     altPrefix: "Portrait of ",
+    sections: logbookSections,
   },
   {
     theme: rickMortyTheme,
@@ -49,6 +52,7 @@ export const UNIVERSES: Universe[] = [
     theme: harryPotterTheme,
     adapter: harryPotterAdapter,
     altPrefix: "Portrait of ",
+    sections: librarySections,
   },
 ];
 
