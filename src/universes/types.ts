@@ -115,7 +115,7 @@ export interface UniverseTheme {
     /** Filter at the start of the entry. */
     filterFrom?: string;
     transformOrigin?: string;
-    portal: "circle" | "diagonal" | "slit" | "tide";
+    portal: "circle" | "diagonal" | "slit" | "tide" | "pixel";
     portalDuration?: number;
     portalEasing?: string;
   };

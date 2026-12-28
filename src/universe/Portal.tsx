@@ -19,6 +19,25 @@ const wave = (crest: number, flip: boolean) =>
     return `${k * 12.5}% ${crest + (up ? -4 : 4)}%`;
   }).join(", ");
 
+/** A diamond with stair-stepped edges, like a circle drawn in big pixels. */
+const pixelDiamond = (radius: number, { x, y }: PortalOrigin) => {
+  const steps = 8;
+  const at = (i: number) => (radius * i) / steps;
+  // One quarter, from the top to the right; the others are its rotations.
+  const quarter = Array.from({ length: steps }, (_, i) => [
+    [at(i), at(i) - radius],
+    [at(i + 1), at(i) - radius],
+  ]).flat();
+  const points = [0, 1, 2, 3].flatMap((turn) =>
+    quarter.map(([dx, dy]) => {
+      let [px, py] = [dx, dy];
+      for (let i = 0; i < turn; i++) [px, py] = [-py, px];
+      return `${x + px}px ${y + py}px`;
+    }),
+  );
+  return `polygon(${points.join(", ")})`;
+};
+
 /** The clip-path that reveals the universe, closed or fully open. */
 export const portalClip = (
   theme: UniverseTheme,
@@ -42,6 +61,9 @@ export const portalClip = (
       return open
         ? `polygon(${wave(-12, true)}, 100% 116%, 0% 116%)`
         : `polygon(${wave(112, false)}, 100% 116%, 0% 116%)`;
+    case "pixel":
+      // A diamond reaches √2 less far along its sides than at its corners.
+      return pixelDiamond(open ? coverRadius() * Math.SQRT2 : 0, origin);
     default:
       return `circle(${open ? coverRadius() : 0}px at ${origin.x}px ${origin.y}px)`;
   }

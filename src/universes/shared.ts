@@ -37,6 +37,13 @@ export const HUB = {
     "radial-gradient(ellipse 80% 40% at 50% 32%, rgba(130,120,255,.12), transparent 70%), #05050A",
 } as const;
 
+/** Live worlds on the hub. They share one period, evenly spaced. */
+const WORLD_SLOTS = 5;
+
+/** Starting angle for a world. Slots are picked to keep the worlds far apart. */
+export const worldPhase = (slot: number) =>
+  0.5 + (slot * 2 * Math.PI) / WORLD_SLOTS;
+
 export const formatCount = (n: number) => n.toLocaleString("en-US");
 
 export const capitalize = (text: string) =>

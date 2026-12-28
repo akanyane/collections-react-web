@@ -1,4 +1,4 @@
-import { CARD_BOX, MONO } from "../shared";
+import { CARD_BOX, MONO, worldPhase } from "../shared";
 import type { UniverseTheme } from "../types";
 
 const CYAN = "#59C8FF";
@@ -67,7 +67,7 @@ export const starWarsTheme: UniverseTheme = {
       "radial-gradient(circle at 70% 30%, rgba(255,240,210,.5) 0, transparent 20%), repeating-linear-gradient(-14deg, rgba(20,12,8,0) 0 9px, rgba(20,12,8,.16) 9px 13px), radial-gradient(circle at 32% 28%, #F4E3C1 0%, #C9A27A 30%, #7A5A44 60%, #2B1E18 88%, #0D0806 100%)",
     glow: "rgba(89,200,255,.38)",
     ring: CYAN,
-    orbit: { rx: 600, ry: 195, phase: 0.5 + (3 * Math.PI) / 2 },
+    orbit: { rx: 600, ry: 195, phase: worldPhase(4) },
   },
   emblem: {
     box: {

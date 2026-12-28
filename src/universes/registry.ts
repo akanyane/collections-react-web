@@ -1,3 +1,5 @@
+import { digimonAdapter } from "./digimon/adapter";
+import { digimonTheme } from "./digimon/theme";
 import { onePieceAdapter } from "./onepiece/adapter";
 import { onePieceTheme } from "./onepiece/theme";
 import { pokemonAdapter } from "./pokemon/adapter";
@@ -34,6 +36,11 @@ export const UNIVERSES: Universe[] = [
     altPrefix: "Photo of ",
     isPlaceholderImage: isFandomPlaceholder,
   },
+  {
+    theme: digimonTheme,
+    adapter: digimonAdapter,
+    altPrefix: "Artwork of ",
+  },
 ];
 
 export const getUniverse = (id: string | undefined) =>
@@ -43,9 +50,8 @@ export const getUniverse = (id: string | undefined) =>
 export const SIGNALS = [
   { id: "ghibli", name: "Studio Ghibli", phase: 1.2 },
   { id: "harrypotter", name: "Harry Potter", phase: 3.3 },
-  { id: "digimon", name: "Digimon", phase: 5.4 },
 ];
 
-/** Live worlds share one period, 90° apart, so they can never overlap. */
+/** Live worlds share one period and evenly spaced phases, so they never overlap. */
 export const WORLD_PERIOD = 48;
 export const SIGNAL_ORBIT = { rx: 690, ry: 250, period: 90 };

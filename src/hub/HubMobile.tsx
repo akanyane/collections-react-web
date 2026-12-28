@@ -13,8 +13,8 @@ const ARC_ORDER = [
   "onepiece",
   "rickmorty",
   "starwars",
-  "harrypotter",
   "digimon",
+  "harrypotter",
 ];
 const ARC = ARC_ORDER.map((id) => ({
   id,
