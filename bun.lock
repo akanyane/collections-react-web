@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "collections",
+      "name": "zukan",
       "dependencies": {
         "@reduxjs/toolkit": "^2.13.0",
         "motion": "^14.1.0",

@@ -190,7 +190,7 @@ export const Hub = ({ traveled }: HubProps) => {
               pointerEvents: "none",
             }}
           >
-            COLLECTIONS / HUB
+            ZUKAN / HUB
           </div>
           <div
             style={{

@@ -111,7 +111,18 @@ export const HubMobile = ({
             color: HUB.ink,
           }}
         >
-          Collections
+          Zukan{" "}
+          <span
+            lang="ja"
+            style={{
+              fontFamily: "'Zen Antique', serif",
+              fontStyle: "normal",
+              fontSize: 16,
+              color: HUB.inkMuted,
+            }}
+          >
+            図鑑
+          </span>
         </h1>
         <div
           style={{ fontFamily: MONO, fontSize: 12, color: HUB.inkSecondary }}

@@ -1,6 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { type FavouritesState, favouritesReducer } from "./favourites";
 
+// Predates the rename to Zukan. Changing it would drop saved favourites.
 const STORAGE_KEY = "collections:favourites";
 
 const loadFavourites = (): FavouritesState | undefined => {

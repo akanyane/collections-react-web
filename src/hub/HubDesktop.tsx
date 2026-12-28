@@ -339,7 +339,10 @@ export const HubDesktop = ({
             color: HUB.inkMuted,
           }}
         >
-          Multiverse hub
+          <span lang="ja" style={{ fontFamily: "'Zen Antique', serif" }}>
+            図鑑
+          </span>{" "}
+          · Multiverse hub
         </div>
         <h1
           style={{
@@ -352,7 +355,7 @@ export const HubDesktop = ({
             color: HUB.ink,
           }}
         >
-          Collections
+          Zukan
         </h1>
         <div
           style={{ fontFamily: SERIF, fontSize: 22, color: HUB.inkSecondary }}

@@ -1,8 +1,10 @@
-# Collections
+# Zukan 図鑑
+
+*Zukan* is Japanese for an illustrated encyclopedia, the kind you fill in as you collect.
 
 A multiverse of characters to explore and collect. Each fictional universe is a planet orbiting the hub. Pick one and you travel into it through a portal, and the interface takes on that world's palette, type, card frame and motion.
 
-**Live:** https://collections-seven-alpha.vercel.app
+**Live:** https://zukan.akanyane.dev
 
 Universes today:
 

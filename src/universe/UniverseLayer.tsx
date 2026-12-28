@@ -58,9 +58,9 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
   const total = totals[theme.id];
 
   useEffect(() => {
-    document.title = `${theme.name} · Collections`;
+    document.title = `${theme.name} · Zukan`;
     return () => {
-      document.title = "Collections";
+      document.title = "Zukan";
     };
   }, [theme.name]);
 
