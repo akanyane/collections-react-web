@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.7](https://github.com/akanyane/zukan/compare/v0.1.6...v0.1.7) (2026-12-28)
+
+
+### Features
+
+* add a collection page with favourites from every world ([40ba8e7](https://github.com/akanyane/zukan/commit/40ba8e77221d25de0826dbd7e2004422deafc86b))
+
 ## [0.1.6](https://github.com/akanyane/collections-react-web/compare/v0.1.5...v0.1.6) (2026-12-28)
 
 
