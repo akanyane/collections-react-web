@@ -1,4 +1,5 @@
 import { type PointerEvent, useRef, useState } from "react";
+import { Link } from "react-router";
 import { SIGNALS, UNIVERSES } from "../universes/registry";
 import { formatCount, HUB, MONO, SERIF } from "../universes/shared";
 import { ProgressRing, sphereStyle, titleStyle } from "../universes/visuals";
@@ -27,6 +28,7 @@ interface HubMobileProps {
   paused: boolean;
   reduce: boolean;
   onTravel: (universeId: string, planet: HTMLElement) => void;
+  onOpenCollection: () => void;
 }
 
 export const HubMobile = ({
@@ -35,6 +37,7 @@ export const HubMobile = ({
   paused,
   reduce,
   onTravel,
+  onOpenCollection,
 }: HubMobileProps) => {
   const [focus, setFocus] = useState(0);
   const [swapping, setSwapping] = useState(false);
@@ -124,11 +127,22 @@ export const HubMobile = ({
             図鑑
           </span>
         </h1>
-        <div
-          style={{ fontFamily: MONO, fontSize: 12, color: HUB.inkSecondary }}
+        <Link
+          to="/collection"
+          onClick={onOpenCollection}
+          draggable={false}
+          style={{
+            // Padding grows the tap area without moving the text.
+            padding: "16px 12px",
+            margin: "-16px -12px",
+            fontFamily: MONO,
+            fontSize: 12,
+            color: HUB.inkSecondary,
+            textDecoration: "none",
+          }}
         >
-          {totalCollected} collected
-        </div>
+          {totalCollected} collected →
+        </Link>
       </div>
 
       <div

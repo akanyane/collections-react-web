@@ -1,5 +1,6 @@
 import { AnimatePresence } from "motion/react";
 import { matchPath, Navigate, useLocation } from "react-router";
+import { CollectionLayer } from "./collection/CollectionLayer";
 import { Hub } from "./hub/Hub";
 import { UniverseLayer } from "./universe/UniverseLayer";
 import { getUniverse } from "./universes/registry";
@@ -22,10 +23,12 @@ function App() {
   const universe = getUniverse(match?.params.universeId);
   if (match && !universe) return <Navigate to="/" replace />;
 
+  const collection = matchPath("/collection", location.pathname) !== null;
+
   return (
     <>
       {/* The hub stays mounted underneath so the portal can dive out of it and back. */}
-      <Hub traveled={Boolean(universe)} />
+      <Hub traveled={Boolean(universe) || collection} />
       <AnimatePresence initial={false}>
         {universe && (
           <UniverseLayer
@@ -34,6 +37,7 @@ function App() {
             location={location}
           />
         )}
+        {collection && <CollectionLayer key="collection" location={location} />}
       </AnimatePresence>
     </>
   );

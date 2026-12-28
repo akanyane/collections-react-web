@@ -5,7 +5,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import { type MouseEvent, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { type PortalOrigin, setPortalOrigin } from "../lib/portal";
 import { useViewport } from "../lib/useViewport";
 import { useAppSelector } from "../redux/hooks";
@@ -40,6 +40,8 @@ export const Hub = ({ traveled }: HubProps) => {
       ),
     [favourites],
   );
+
+  const totalCollected = Object.values(collected).reduce((a, b) => a + b, 0);
 
   const [origin, setOrigin] = useState<PortalOrigin>({
     x: width / 2,
@@ -83,6 +85,9 @@ export const Hub = ({ traveled }: HubProps) => {
     setPortalOrigin(point);
     navigate(`/u/${universeId}`);
   };
+
+  // The collection isn't on a planet, so dive straight ahead.
+  const openCollection = () => setOrigin({ x: width / 2, y: height / 2 });
 
   // Once the universe fully covers the screen, stop drawing the hub (a
   // blurred, scaled full-screen layer) underneath it.
@@ -171,7 +176,11 @@ export const Hub = ({ traveled }: HubProps) => {
             transformOrigin: "0 0",
           }}
         >
-          {mobile ? <HubMobile {...shared} /> : <HubDesktop {...shared} />}
+          {mobile ? (
+            <HubMobile {...shared} onOpenCollection={openCollection} />
+          ) : (
+            <HubDesktop {...shared} />
+          )}
         </div>
       </motion.div>
 
@@ -192,6 +201,29 @@ export const Hub = ({ traveled }: HubProps) => {
           >
             ZUKAN / HUB
           </div>
+          <Link
+            to="/collection"
+            onClick={openCollection}
+            style={{
+              position: "absolute",
+              right: 40,
+              top: 18,
+              zIndex: 50,
+              display: "inline-flex",
+              alignItems: "center",
+              minHeight: 44,
+              padding: "0 18px",
+              borderRadius: 999,
+              border: "1px solid rgba(242,239,232,.28)",
+              fontFamily: MONO,
+              fontSize: 12,
+              letterSpacing: ".12em",
+              color: HUB.ink,
+              textDecoration: "none",
+            }}
+          >
+            COLLECTION · {totalCollected} →
+          </Link>
           <div
             style={{
               position: "absolute",

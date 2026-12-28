@@ -1,14 +1,19 @@
 import { useEffect, useState } from "react";
 import { toggleFavourite } from "../redux/favourites";
-import { useAppDispatch, useFavourites } from "../redux/hooks";
+import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import type { Character, Universe } from "../universes/types";
 import { CharacterCard } from "./CharacterCard";
 
 export const ROW_HEIGHT = 340;
 
-interface CharacterGridProps {
+interface CharacterGroup {
   universe: Universe;
   characters: Character[];
+}
+
+interface CharacterGridProps {
+  /** Characters by world. Every world runs its own entry sequence. */
+  groups: CharacterGroup[];
   /** performance.now() timestamp to start the entry at (after the portal opens). */
   enterAt: number;
   reduce: boolean;
@@ -16,14 +21,13 @@ interface CharacterGridProps {
 }
 
 export const CharacterGrid = ({
-  universe,
-  characters,
+  groups,
   enterAt,
   reduce,
   compact,
 }: CharacterGridProps) => {
   const dispatch = useAppDispatch();
-  const favourites = useFavourites(universe.theme.id);
+  const favourites = useAppSelector((state) => state.favourites);
   const [entered, setEntered] = useState(false);
 
   // Render one frame in the hidden pose, then flip so the CSS transitions run.
@@ -45,24 +49,28 @@ export const CharacterGrid = ({
         gap: compact ? 14 : 24,
       }}
     >
-      {characters.map((character, index) => (
-        <CharacterCard
-          key={character.id}
-          universe={universe}
-          character={character}
-          index={index}
-          count={characters.length}
-          entered={entered}
-          reduce={reduce}
-          compact={compact}
-          favourite={favourites.some((f) => f.id === character.id)}
-          onToggleFavourite={() =>
-            dispatch(
-              toggleFavourite({ universeId: universe.theme.id, character }),
-            )
-          }
-        />
-      ))}
+      {groups.flatMap(({ universe, characters }) =>
+        characters.map((character, index) => (
+          <CharacterCard
+            key={`${universe.theme.id}:${character.id}`}
+            universe={universe}
+            character={character}
+            index={index}
+            count={characters.length}
+            entered={entered}
+            reduce={reduce}
+            compact={compact}
+            favourite={(favourites[universe.theme.id] ?? []).some(
+              (f) => f.id === character.id,
+            )}
+            onToggleFavourite={() =>
+              dispatch(
+                toggleFavourite({ universeId: universe.theme.id, character }),
+              )
+            }
+          />
+        )),
+      )}
     </div>
   );
 };

@@ -301,8 +301,7 @@ export const UniverseLayer = ({ universe, location }: UniverseLayerProps) => {
               favourites.length ? (
                 <CharacterGrid
                   key="collection"
-                  universe={universe}
-                  characters={favourites}
+                  groups={[{ universe, characters: favourites }]}
                   enterAt={enterAt}
                   reduce={reduce}
                   compact={compact}
@@ -386,8 +385,7 @@ const Characters = ({
     <>
       <CharacterGrid
         key={`${page}-${query}`}
-        universe={universe}
-        characters={characters}
+        groups={[{ universe, characters }]}
         enterAt={enterAt}
         reduce={reduce}
         compact={compact}
