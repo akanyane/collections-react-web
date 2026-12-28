@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/akanyane/zukan/compare/v0.2.0...v0.3.0) (2026-12-28)
+
+
+### Features
+
+* add locations, vehicles and organizations to Star Wars ([6c403c4](https://github.com/akanyane/zukan/commit/6c403c451897de9b6ad610359d95bc3fef24cef7))
+* add sections to Harry Potter and One Piece ([ebd42fe](https://github.com/akanyane/zukan/commit/ebd42fe56ef367dfefe334ada3cb95692f39c6d6))
+
 ## [0.2.0](https://github.com/akanyane/zukan/compare/v0.1.8...v0.2.0) (2026-12-28)
 
 
