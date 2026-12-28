@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/akanyane/zukan/compare/v0.1.8...v0.2.0) (2026-12-28)
+
+
+### Features
+
+* add the Harry Potter universe ([4d80b03](https://github.com/akanyane/zukan/commit/4d80b039005c36bf6a4abe1fd429cc4781b29ddc))
+
 ## [0.1.8](https://github.com/akanyane/zukan/compare/v0.1.7...v0.1.8) (2026-12-28)
 
 
