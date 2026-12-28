@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.8](https://github.com/akanyane/zukan/compare/v0.1.7...v0.1.8) (2026-12-28)
+
+
+### Features
+
+* add the Digimon universe ([48d0495](https://github.com/akanyane/zukan/commit/48d0495166ee4b5c3877d1e2192f8e5379a91b0c))
+* export and import the collection ([41f2783](https://github.com/akanyane/zukan/commit/41f2783c2dcc71734534186b4ac822f3e166a77c))
+
 ## [0.1.7](https://github.com/akanyane/zukan/compare/v0.1.6...v0.1.7) (2026-12-28)
 
 
