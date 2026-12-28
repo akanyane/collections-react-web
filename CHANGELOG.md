@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/akanyane/zukan/compare/v0.3.0...v0.4.0) (2026-12-28)
+
+
+### Features
+
+* add the Zukan planet favicon ([183ef00](https://github.com/akanyane/zukan/commit/183ef0099056abbeb44cc10f65e9299939839fa2))
+* group the worlds into galaxies on the hub ([d64f996](https://github.com/akanyane/zukan/commit/d64f996ebdd2c213de6bf712fd3ca2bcab5f34d7))
+
 ## [0.3.0](https://github.com/akanyane/zukan/compare/v0.2.0...v0.3.0) (2026-12-28)
 
 
