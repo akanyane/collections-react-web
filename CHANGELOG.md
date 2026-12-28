@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.6](https://github.com/akanyane/collections-react-web/compare/v0.1.5...v0.1.6) (2026-12-28)
+
+
+### Features
+
+* rename the app to Zukan ([2067ff8](https://github.com/akanyane/collections-react-web/commit/2067ff87a9004128087193393e228662f9867db0))
+
 ## [0.1.5](https://github.com/akanyane/collections-react-web/compare/v0.1.4...v0.1.5) (2026-10-12)
 
 
