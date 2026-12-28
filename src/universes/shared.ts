@@ -38,7 +38,7 @@ export const HUB = {
 } as const;
 
 /** Live worlds on the hub. They share one period, evenly spaced. */
-const WORLD_SLOTS = 5;
+const WORLD_SLOTS = 6;
 
 /** Starting angle for a world. Slots are picked to keep the worlds far apart. */
 export const worldPhase = (slot: number) =>

@@ -30,7 +30,7 @@ export const rickMortyTheme: UniverseTheme = {
       "repeating-conic-gradient(from 10deg at 62% 58%, rgba(4,16,13,0) 0 16deg, rgba(4,16,13,.22) 16deg 26deg), radial-gradient(circle at 30% 30%, #F0FFC4 0%, #97CE4C 26%, #1F8A64 60%, #063326 86%, #021510 100%)",
     glow: "rgba(151,206,76,.45)",
     ring: "#97CE4C",
-    orbit: { rx: 470, ry: 150, phase: worldPhase(3) },
+    orbit: { rx: 422, ry: 136, phase: worldPhase(2) },
   },
   emblem: {
     box: {

@@ -40,7 +40,7 @@ export const onePieceTheme: UniverseTheme = {
       "linear-gradient(100deg, transparent 47%, rgba(179,38,30,.85) 47% 51%, transparent 51%), radial-gradient(circle at 64% 66%, #D8C285 0 6%, transparent 6.5%), radial-gradient(circle at 36% 44%, #D8C285 0 4%, transparent 4.5%), radial-gradient(circle at 30% 28%, #BDF0F0 0%, #3FB6C2 26%, #1F6F78 58%, #0B2E35 86%, #041417 100%)",
     glow: "rgba(63,182,194,.42)",
     ring: "#D9A441",
-    orbit: { rx: 385, ry: 122, phase: worldPhase(2) },
+    orbit: { rx: 361, ry: 115, phase: worldPhase(4) },
   },
   emblem: {
     box: {

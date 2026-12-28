@@ -1,5 +1,7 @@
 import { digimonAdapter } from "./digimon/adapter";
 import { digimonTheme } from "./digimon/theme";
+import { harryPotterAdapter } from "./harrypotter/adapter";
+import { harryPotterTheme } from "./harrypotter/theme";
 import { onePieceAdapter } from "./onepiece/adapter";
 import { onePieceTheme } from "./onepiece/theme";
 import { pokemonAdapter } from "./pokemon/adapter";
@@ -41,16 +43,18 @@ export const UNIVERSES: Universe[] = [
     adapter: digimonAdapter,
     altPrefix: "Artwork of ",
   },
+  {
+    theme: harryPotterTheme,
+    adapter: harryPotterAdapter,
+    altPrefix: "Portrait of ",
+  },
 ];
 
 export const getUniverse = (id: string | undefined) =>
   UNIVERSES.find((u) => u.theme.id === id);
 
 /** Worlds shown on the hub's outer orbit as "coming soon". */
-export const SIGNALS = [
-  { id: "ghibli", name: "Studio Ghibli", phase: 1.2 },
-  { id: "harrypotter", name: "Harry Potter", phase: 3.3 },
-];
+export const SIGNALS = [{ id: "ghibli", name: "Studio Ghibli", phase: 1.2 }];
 
 /** Live worlds share one period and evenly spaced phases, so they never overlap. */
 export const WORLD_PERIOD = 48;

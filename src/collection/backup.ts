@@ -11,7 +11,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 /** Keeps only known, well-formed fields; null when it isn't a character. */
 const parseCharacter = (value: unknown): Character | null => {
   if (!isRecord(value)) return null;
-  const { id, name, image, meta, extra, status } = value;
+  const { id, name, image, meta, extra, group, status } = value;
   if (typeof id !== "string" || typeof name !== "string") return null;
   return {
     id,
@@ -20,6 +20,7 @@ const parseCharacter = (value: unknown): Character | null => {
       typeof image === "string" && image.startsWith("https://") ? image : null,
     meta: Array.isArray(meta) ? meta.filter((m) => typeof m === "string") : [],
     ...(typeof extra === "string" && { extra }),
+    ...(typeof group === "string" && { group }),
     ...(typeof status === "string" && { status }),
   };
 };

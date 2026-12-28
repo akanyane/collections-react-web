@@ -8,6 +8,8 @@ export interface Character {
   meta: string[];
   /** Secondary line under the meta, e.g. the Japanese name. */
   extra?: string;
+  /** House, crew or faction (can drive `card.tint`). */
+  group?: string;
   /** Life status as reported by the API (drives `card.stamp`). */
   status?: string;
 }
@@ -79,6 +81,8 @@ export interface UniverseTheme {
   emblem: { box: CSSProperties; inner: CSSProperties; text: string };
   card: {
     box: CSSProperties;
+    /** Per-character colour, available to the card's styles as var(--tint). */
+    tint?: (character: Character) => string;
     /** Line above the image well. */
     kicker?: TextSlot<[character: Character, index: number]>;
     well: CSSProperties;
@@ -115,7 +119,7 @@ export interface UniverseTheme {
     /** Filter at the start of the entry. */
     filterFrom?: string;
     transformOrigin?: string;
-    portal: "circle" | "diagonal" | "slit" | "tide" | "pixel";
+    portal: "circle" | "diagonal" | "slit" | "tide" | "pixel" | "doors";
     portalDuration?: number;
     portalEasing?: string;
   };

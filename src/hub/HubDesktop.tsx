@@ -93,21 +93,20 @@ const write = (
   );
 };
 
+// The orbits' outlines, fainter as they get further out.
 const RINGS = [
-  { left: 420, top: 375, width: 600, height: 190, alpha: 0.1, dashed: false },
-  { left: 335, top: 348, width: 770, height: 244, alpha: 0.09, dashed: false },
-  { left: 250, top: 320, width: 940, height: 300, alpha: 0.08, dashed: false },
-  {
-    left: 185,
-    top: 298,
-    width: 1070,
-    height: 344,
-    alpha: 0.075,
-    dashed: false,
-  },
-  { left: 120, top: 275, width: 1200, height: 390, alpha: 0.07, dashed: false },
-  { left: 30, top: 220, width: 1380, height: 500, alpha: 0.07, dashed: true },
-];
+  ...UNIVERSES.map((u) => ({ ...u.theme.planet.orbit, dashed: false })),
+  { ...SIGNAL_ORBIT, dashed: true },
+]
+  .sort((a, b) => a.rx - b.rx)
+  .map(({ rx, ry, dashed }, i) => ({
+    left: CX - rx,
+    top: CY - ry,
+    width: rx * 2,
+    height: ry * 2,
+    alpha: Math.max(0.07, 0.1 - i * 0.01),
+    dashed,
+  }));
 
 export const HubDesktop = ({
   totals,

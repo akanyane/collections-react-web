@@ -61,6 +61,11 @@ export const portalClip = (
       return open
         ? `polygon(${wave(-12, true)}, 100% 116%, 0% 116%)`
         : `polygon(${wave(112, false)}, 100% 116%, 0% 116%)`;
+    case "doors":
+      // Double doors at the planet's position slide apart.
+      return open
+        ? "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)"
+        : `polygon(${origin.x}px 0%, ${origin.x}px 0%, ${origin.x}px 100%, ${origin.x}px 100%)`;
     case "pixel":
       // A diamond reaches √2 less far along its sides than at its corners.
       return pixelDiamond(open ? coverRadius() * Math.SQRT2 : 0, origin);

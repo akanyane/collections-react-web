@@ -131,7 +131,14 @@ export const CharacterCard = ({
           willChange: "transform",
         }}
       >
-        <article style={card.box}>
+        <article
+          style={
+            {
+              ...card.box,
+              "--tint": card.tint?.(character),
+            } as CSSProperties
+          }
+        >
           {kicker && (
             <div style={scaled(card.kicker?.style ?? {}, compact ? 0.6 : 1)}>
               {kicker}

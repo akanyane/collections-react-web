@@ -13,8 +13,9 @@ Universes today:
 - **Star Wars** ([akabab/starwars-api](https://github.com/akabab/starwars-api)): holorecords in a targeting-HUD frame
 - **One Piece** ([onepieceapi.com](https://onepieceapi.com)): wanted posters with bounties in Berries
 - **Digimon** ([Digi-API](https://digi-api.com)): artwork on a Digivice's LCD screen
+- **Harry Potter** ([Potter DB](https://potterdb.com)): enchanted portraits framed in their house colours
 
-Coming soon: Studio Ghibli, Harry Potter.
+Coming soon: Studio Ghibli.
 
 ## Features
 
@@ -56,11 +57,12 @@ src/universes/
   starwars/  theme.ts  adapter.ts
   onepiece/  theme.ts  adapter.ts
   digimon/   theme.ts  adapter.ts
+  harrypotter/ theme.ts  adapter.ts  famous.ts
 ```
 
 1. **`theme.ts`**: implement `UniverseTheme`. It covers colors (ink/bg and onPrimary/primary must pass WCAG AA), display type, backdrop, the planet (sphere, glow, ring, orbit), emblem, card styles and the signature entry motion.
 2. **`adapter.ts`**: implement `UniverseAdapter`. `list({ page, query })` normalises the API into `{ id, name, image, meta }`, and `count()` returns the universe's total.
-3. **Register it** in `UNIVERSES` and remove it from `SIGNALS`. Give it an orbit that doesn't collide with the others (worlds share one period, so bump `WORLD_SLOTS` in `shared.ts`, pick a `worldPhase` slot and draw its ring in `HubDesktop.tsx`).
+3. **Register it** in `UNIVERSES` and remove it from `SIGNALS`. Give it an orbit that doesn't collide with the others (worlds share one period, so bump `WORLD_SLOTS` in `shared.ts` and pick a `worldPhase` slot).
 
 If the API doesn't send CORS headers, proxy it through our own origin like One Piece does. Add a rewrite in `vercel.json` and an entry in the Vite `proxy` in `vite.config.ts`.
 

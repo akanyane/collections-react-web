@@ -258,7 +258,8 @@ export const Hub = ({ traveled }: HubProps) => {
                   border: `1px dashed ${HUB.inkMuted}`,
                 }}
               />
-              {SIGNALS.length} signals detected
+              {SIGNALS.length} {SIGNALS.length === 1 ? "signal" : "signals"}{" "}
+              detected
             </span>
           </div>
         </>
